@@ -1,21 +1,27 @@
 import { create } from 'zustand';
 
 /**
- * Whether this user has finished onboarding, shared across the app.
+ * Whether the signed-in user has finished onboarding.
  *
- * The root navigator gates chat on this, and the submit that satisfies the gate
- * happens in a different part of the tree. With per-component state the guard
- * never heard about it: finishing onboarding left the breathing screen trying
- * to navigate to a route that had been removed, and only a restart recovered.
+ * Keyed by user id, and that is the whole point. This was a bare boolean, which
+ * survived a sign-out: the next account inherited the previous one's `true` and
+ * went straight to chat without onboarding. A value that does not say who it is
+ * about cannot be trusted by the screen that reads it.
  *
- * null means "not known yet" — the gate stays closed until it is.
+ * Held in memory only. There is no persistence here on purpose — a stored
+ * answer is a second source of truth that goes stale the moment the row is
+ * removed server-side.
  */
 interface OnboardingStatus {
+  userId: string | null;
   completed: boolean | null;
-  setCompleted: (completed: boolean | null) => void;
+  setCompleted: (userId: string, completed: boolean | null) => void;
+  clear: () => void;
 }
 
 export const useOnboardingStatus = create<OnboardingStatus>((set) => ({
+  userId: null,
   completed: null,
-  setCompleted: (completed) => set({ completed }),
+  setCompleted: (userId, completed) => set({ userId, completed }),
+  clear: () => set({ userId: null, completed: null }),
 }));

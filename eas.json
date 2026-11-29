@@ -11,13 +11,13 @@
     "preview": {
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://aletheia-backend.site"
+        "EXPO_PUBLIC_API_URL": "https://degpsehogqaraaztvqol.supabase.co/functions/v1"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://aletheia-backend.site"
+        "EXPO_PUBLIC_API_URL": "https://degpsehogqaraaztvqol.supabase.co/functions/v1"
       }
     },
     "production-apk": {
@@ -27,7 +27,7 @@
         "gradleCommand": ":app:assembleRelease"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://aletheia-backend.site"
+        "EXPO_PUBLIC_API_URL": "https://degpsehogqaraaztvqol.supabase.co/functions/v1"
       }
     }
   },

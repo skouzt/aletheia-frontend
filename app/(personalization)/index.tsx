@@ -10,8 +10,8 @@
  * paragraph someone wrote about themselves is not a recoverable mistake.
  */
 
-import { LilyNavBar, LilyScreen, LilyScroll, LilyToggle } from '@/components/lily/ui';
-import { LilyColors, LilyFonts } from '@/constants/lily';
+import { Caret, Caption, CARD_BG, Footnote, NavBar, Switch } from '@/components/space/ui';
+import { Lily2, LilyFonts } from '@/constants/lily';
 import { publishPersonalization } from '@/hooks/usePersonalization';
 import { fetchPersonalization, pushPersonalization } from '@/services/personalization';
 import {
@@ -28,37 +28,14 @@ import {
 import { useAuth } from '@clerk/clerk-expo';
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'react-native';
-
-function Caption({ children }: { children: React.ReactNode }) {
-  return (
-    <Text
-      style={{
-        fontSize: 9,
-        letterSpacing: 0.8,
-        textTransform: 'uppercase',
-        fontFamily: LilyFonts.sansSemi,
-        color: LilyColors.textFaint,
-        paddingHorizontal: 4,
-        paddingTop: 18,
-        paddingBottom: 8,
-      }}
-    >
-      {children}
-    </Text>
-  );
-}
+import { ActivityIndicator, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 const cardStyle = {
-  backgroundColor: LilyColors.surface,
+  backgroundColor: CARD_BG,
   borderWidth: 1,
-  borderColor: LilyColors.hairlineSoft,
+  borderColor: 'rgba(255,255,255,0.07)',
   borderRadius: 20,
 } as const;
-
-function Caret() {
-  return <Text style={{ fontSize: 10, color: LilyColors.textMuted, marginLeft: 2 }}>▾</Text>;
-}
 
 /** Nav-bar save button. Muted until there is something to save. */
 function SaveTick({
@@ -72,8 +49,8 @@ function SaveTick({
 }) {
   if (saving) {
     return (
-      <View style={{ width: 34, height: 34, alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator size="small" color={LilyColors.accent} />
+      <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+        <ActivityIndicator size="small" color={Lily2.text} />
       </View>
     );
   }
@@ -81,21 +58,22 @@ function SaveTick({
     <TouchableOpacity
       onPress={onPress}
       disabled={!dirty}
-      hitSlop={12}
+      accessibilityRole="button"
+      accessibilityLabel="Save"
       style={{
-        width: 34,
-        height: 34,
-        borderRadius: 17,
+        width: 44,
+        height: 44,
+        borderRadius: 22,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: dirty ? LilyColors.accent : LilyColors.ghostFill,
+        backgroundColor: dirty ? Lily2.cta : Lily2.surfaceButton,
       }}
     >
       <Text
         style={{
           fontSize: 15,
           fontFamily: LilyFonts.sansBold,
-          color: dirty ? LilyColors.ground : LilyColors.textFaint,
+          color: dirty ? Lily2.ctaText : Lily2.textFaint,
         }}
       >
         ✓
@@ -188,26 +166,29 @@ export default function PersonalizationScreen() {
   }, [value, router, userId]);
 
   return (
-    <LilyScreen>
-      <LilyNavBar
+    <View style={{ flex: 1, backgroundColor: Lily2.ground }}>
+      <NavBar
         title="Personalization"
         onBack={() => router.back()}
         right={<SaveTick dirty={dirty} saving={saving} onPress={onSave} />}
       />
 
-      <LilyScroll contentContainerStyle={{ paddingTop: 8, paddingHorizontal: 16, paddingBottom: 34 }}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingTop: 8, paddingHorizontal: 18, paddingBottom: 34 }}
+      >
         {/* ── Base style and tone ─────────────────────────────────────────── */}
-        <View style={{ ...cardStyle, padding: 15, flexDirection: 'row', alignItems: 'flex-start', gap: 12 }}>
+        <View style={{ ...cardStyle, paddingVertical: 14, paddingLeft: 16, paddingRight: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 13, fontFamily: LilyFonts.sansSemi, color: LilyColors.textPrimary }}>
+            <Text style={{ fontSize: 14.5, fontFamily: LilyFonts.sansSemi, color: Lily2.text }}>
               Base style and tone
             </Text>
             <Text
               style={{
-                fontSize: 10.5,
-                lineHeight: 16,
+                fontSize: 12,
+                lineHeight: 17.4,
                 fontFamily: LilyFonts.sans,
-                color: LilyColors.textMuted,
+                color: Lily2.textMuted,
                 marginTop: 4,
               }}
             >
@@ -216,20 +197,22 @@ export default function PersonalizationScreen() {
           </View>
 
           <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={`Base style and tone: ${value.tone}. Tap to change`}
             onPress={() => update({ ...value, tone: cycle(TONES, value.tone) })}
             style={{
               flexDirection: 'row',
               alignItems: 'center',
               gap: 6,
-              backgroundColor: LilyColors.surfaceRaised,
+              backgroundColor: '#1A1A1A',
               borderWidth: 1,
-              borderColor: LilyColors.hairline,
+              borderColor: 'rgba(255,255,255,0.08)',
               borderRadius: 100,
-              paddingVertical: 6,
-              paddingHorizontal: 11,
+              minHeight: 44,
+              paddingHorizontal: 12,
             }}
           >
-            <Text style={{ fontSize: 11.5, fontFamily: LilyFonts.sansSemi, color: LilyColors.textBody }}>
+            <Text style={{ fontSize: 13, fontFamily: LilyFonts.sansMedium, color: Lily2.text }}>
               {value.tone}
             </Text>
             <Caret />
@@ -242,6 +225,8 @@ export default function PersonalizationScreen() {
           {TRAITS.map((trait, i) => (
             <TouchableOpacity
               key={trait.key}
+              accessibilityRole="button"
+              accessibilityLabel={`${trait.label}: ${value.traits[trait.key]}. Tap to change`}
               onPress={() =>
                 update({
                   ...value,
@@ -255,16 +240,18 @@ export default function PersonalizationScreen() {
                 flexDirection: 'row',
                 alignItems: 'center',
                 gap: 10,
-                paddingVertical: 12,
-                paddingHorizontal: 15,
+                minHeight: 48,
+                paddingVertical: 13,
+                paddingLeft: 16,
+                paddingRight: 14,
                 borderTopWidth: i === 0 ? 0 : 1,
-                borderTopColor: LilyColors.hairlineFaint,
+                borderTopColor: 'rgba(255,255,255,0.05)',
               }}
             >
-              <Text style={{ flex: 1, fontSize: 12.5, fontFamily: LilyFonts.sans, color: LilyColors.textPrimary }}>
+              <Text style={{ flex: 1, fontSize: 14.5, fontFamily: LilyFonts.sans, color: Lily2.text }}>
                 {trait.label}
               </Text>
-              <Text style={{ fontSize: 11.5, fontFamily: LilyFonts.sansSemi, color: LilyColors.textMuted }}>
+              <Text style={{ fontSize: 12.5, fontFamily: LilyFonts.sans, color: Lily2.textMuted }}>
                 {value.traits[trait.key]}
               </Text>
               <Caret />
@@ -276,30 +263,33 @@ export default function PersonalizationScreen() {
         <View
           style={{
             ...cardStyle,
-            marginTop: 14,
-            padding: 15,
+            marginTop: 12,
+            paddingVertical: 14,
+            paddingLeft: 16,
+            paddingRight: 14,
             flexDirection: 'row',
-            alignItems: 'flex-start',
+            alignItems: 'center',
             gap: 12,
           }}
         >
           <View style={{ flex: 1 }}>
-            <Text style={{ fontSize: 13, fontFamily: LilyFonts.sansSemi, color: LilyColors.textPrimary }}>
+            <Text style={{ fontSize: 14.5, fontFamily: LilyFonts.sansSemi, color: Lily2.text }}>
               Gentle check-ins
             </Text>
             <Text
               style={{
-                fontSize: 10.5,
-                lineHeight: 16,
+                fontSize: 12,
+                lineHeight: 17.4,
                 fontFamily: LilyFonts.sans,
-                color: LilyColors.textMuted,
+                color: Lily2.textMuted,
                 marginTop: 4,
               }}
             >
               Lily may open a conversation on her own when it’s been a while.
             </Text>
           </View>
-          <LilyToggle
+          <Switch
+            label="Gentle check-ins"
             value={value.check_ins}
             onChange={(check_ins) => update({ ...value, check_ins })}
           />
@@ -311,20 +301,20 @@ export default function PersonalizationScreen() {
           value={value.note}
           onChangeText={(note) => update({ ...value, note })}
           placeholder="Anything that helps Lily understand you — how you like to be supported, what you’re working through…"
-          placeholderTextColor={LilyColors.textFaint}
+          placeholderTextColor={Lily2.textFaint}
           multiline
           maxLength={2000}
           textAlignVertical="top"
           style={{
             ...cardStyle,
-            borderRadius: 18,
-            minHeight: 88,
-            paddingVertical: 13,
-            paddingHorizontal: 14,
+            borderRadius: 20,
+            minHeight: 96,
+            paddingVertical: 14,
+            paddingHorizontal: 16,
             fontFamily: LilyFonts.sans,
-            fontSize: 12.5,
-            lineHeight: 20,
-            color: LilyColors.textPrimary,
+            fontSize: 14,
+            lineHeight: 21.7,
+            color: Lily2.text,
           }}
         />
 
@@ -335,7 +325,7 @@ export default function PersonalizationScreen() {
               fontSize: 11.5,
               lineHeight: 17,
               fontFamily: LilyFonts.sans,
-              color: LilyColors.danger,
+              color: '#E5867A',
               paddingHorizontal: 12,
               paddingTop: 12,
             }}
@@ -344,20 +334,8 @@ export default function PersonalizationScreen() {
           </Text>
         ) : null}
 
-        <Text
-          style={{
-            textAlign: 'center',
-            fontSize: 10,
-            lineHeight: 16,
-            fontFamily: LilyFonts.sans,
-            color: LilyColors.textFaint,
-            paddingHorizontal: 12,
-            paddingTop: 14,
-          }}
-        >
-          Saved to your account and used only to shape how Lily talks with you.
-        </Text>
-      </LilyScroll>
-    </LilyScreen>
+        <Footnote>Saved to your account and used only to shape how Lily talks with you.</Footnote>
+      </ScrollView>
+    </View>
   );
 }

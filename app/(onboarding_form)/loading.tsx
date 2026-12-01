@@ -1,4 +1,4 @@
-import { LilyColors, LilyFonts } from '@/constants/lily';
+import { Lily2, LilyFonts } from '@/constants/lily';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Text, View } from 'react-native';
@@ -49,7 +49,7 @@ const LoadingScreen = () => {
   }, []);
 
   return (
-    <View style={{ flex: 1, backgroundColor: LilyColors.ground }}>
+    <View style={{ flex: 1, backgroundColor: Lily2.ground }}>
       <Animated.View
         style={{
           flex: 1,
@@ -65,9 +65,9 @@ const LoadingScreen = () => {
             width: 180,
             height: 180,
             borderRadius: 90,
-            backgroundColor: 'rgba(63,191,127,0.10)',
+            backgroundColor: 'rgba(63,191,127,0.06)',
             borderWidth: 1,
-            borderColor: 'rgba(63,191,127,0.22)',
+            borderColor: 'rgba(63,191,127,0.2)',
             marginBottom: 56,
             transform: [
               { scale: glow.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] }) },
@@ -82,7 +82,7 @@ const LoadingScreen = () => {
             fontFamily: LilyFonts.serif,
             fontSize: 34,
             textAlign: 'center',
-            color: LilyColors.textPrimary,
+            color: Lily2.text,
             marginBottom: 8,
           }}
         >
@@ -95,7 +95,7 @@ const LoadingScreen = () => {
             fontFamily: LilyFonts.sans,
             fontSize: 15,
             textAlign: 'center',
-            color: LilyColors.textMuted,
+            color: Lily2.textMuted,
           }}
         >
           Your space is loading.
@@ -107,7 +107,7 @@ const LoadingScreen = () => {
           style={{
             fontFamily: LilyFonts.sans,
             fontSize: 12,
-            color: LilyColors.textFaint,
+            color: Lily2.textFaint,
             textAlign: 'center',
           }}
         >

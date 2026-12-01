@@ -1,5 +1,5 @@
 import { CloseX } from '@/components/lily/ui';
-import { LilyColors, LilyFonts } from '@/constants/lily';
+import { Lily2, LilyFonts } from '@/constants/lily';
 import { useAuth } from '@clerk/clerk-expo';
 import * as Haptics from 'expo-haptics';
 import { markSummariesStale } from '@/state/summariesFreshness';
@@ -14,13 +14,13 @@ function ShieldIcon() {
     <Svg width={26} height={26} viewBox="0 0 24 24" fill="none">
       <Path
         d="M12 3l7 3v5.2c0 4.3-2.9 8.1-7 9.3-4.1-1.2-7-5-7-9.3V6l7-3z"
-        stroke={LilyColors.accent}
+        stroke={Lily2.accent}
         strokeWidth={1.6}
         strokeLinejoin="round"
       />
       <Path
         d="M8.8 12.1l2.2 2.2 4.2-4.4"
-        stroke={LilyColors.accent}
+        stroke={Lily2.accent}
         strokeWidth={1.8}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -34,12 +34,12 @@ function ClockIcon() {
     <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
       <Path
         d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"
-        stroke={LilyColors.accentBright}
+        stroke={Lily2.mint}
         strokeWidth={1.6}
       />
       <Path
         d="M12 7.4V12l3 1.8"
-        stroke={LilyColors.accentBright}
+        stroke={Lily2.mint}
         strokeWidth={1.6}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -51,10 +51,10 @@ function ClockIcon() {
 function InfoIcon() {
   return (
     <Svg width={15} height={15} viewBox="0 0 24 24" fill="none">
-      <Path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z" stroke={LilyColors.textFaint} strokeWidth={1.6} />
+      <Path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z" stroke={Lily2.textFaint} strokeWidth={1.6} />
       <Path
         d="M12 11v5M12 7.8v.4"
-        stroke={LilyColors.textFaint}
+        stroke={Lily2.textFaint}
         strokeWidth={1.8}
         strokeLinecap="round"
       />
@@ -117,7 +117,7 @@ export default function ManageDataScreen() {
   }
 
   return (
-    <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: LilyColors.scrim }}>
+    <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: Lily2.scrim }}>
       {visible && (
         <Animated.View
           entering={SlideInDown.duration(400).easing(Easing.out(Easing.ease))}
@@ -125,11 +125,11 @@ export default function ManageDataScreen() {
           style={{
             height: '90%',
             overflow: 'hidden',
-            backgroundColor: LilyColors.ground,
+            backgroundColor: Lily2.ground,
             borderTopLeftRadius: 28,
             borderTopRightRadius: 28,
             borderTopWidth: 1,
-            borderTopColor: LilyColors.hairlineBright,
+            borderTopColor: Lily2.hairlineStrong,
           }}
         >
           {/* Grabber */}
@@ -148,7 +148,7 @@ export default function ManageDataScreen() {
                     width: 44,
                     height: 44,
                     borderRadius: 22,
-                    backgroundColor: LilyColors.accentWashSoft,
+                    backgroundColor: 'rgba(63,191,127,0.10)',
                     alignItems: 'center',
                     justifyContent: 'center',
                     marginBottom: 14,
@@ -157,7 +157,7 @@ export default function ManageDataScreen() {
                   <ShieldIcon />
                 </View>
                 <Text
-                  style={{ fontFamily: LilyFonts.serif, fontSize: 30, color: LilyColors.textPrimary }}
+                  style={{ fontFamily: LilyFonts.serif, fontSize: 30, color: Lily2.text }}
                 >
                   Manage Your Data
                 </Text>
@@ -172,7 +172,7 @@ export default function ManageDataScreen() {
                   borderRadius: 17,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  backgroundColor: LilyColors.ghostFill,
+                  backgroundColor: Lily2.surfaceButton,
                 }}
               >
                 <CloseX />
@@ -186,7 +186,7 @@ export default function ManageDataScreen() {
                 fontSize: 13,
                 lineHeight: 21,
                 fontFamily: LilyFonts.sans,
-                color: LilyColors.textMuted,
+                color: Lily2.textMuted,
               }}
             >
               You&apos;re in control of your session history.
@@ -199,9 +199,9 @@ export default function ManageDataScreen() {
           >
             <View
               style={{
-                backgroundColor: LilyColors.surfaceCard,
+                backgroundColor: Lily2.surface,
                 borderWidth: 1,
-                borderColor: LilyColors.accentBorder,
+                borderColor: 'rgba(63,191,127,0.18)',
                 borderRadius: 22,
                 padding: 18,
               }}
@@ -209,7 +209,7 @@ export default function ManageDataScreen() {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <ClockIcon />
                 <Text
-                  style={{ fontFamily: LilyFonts.sansSemi, fontSize: 16, color: LilyColors.textPrimary }}
+                  style={{ fontFamily: LilyFonts.sansSemi, fontSize: 16, color: Lily2.text }}
                 >
                   Clear Session History
                 </Text>
@@ -220,7 +220,7 @@ export default function ManageDataScreen() {
                   fontSize: 14,
                   lineHeight: 23,
                   fontFamily: LilyFonts.sans,
-                  color: LilyColors.textBody,
+                  color: Lily2.textChip,
                   marginTop: 8,
                 }}
               >
@@ -237,17 +237,17 @@ export default function ManageDataScreen() {
                   marginTop: 16,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  backgroundColor: LilyColors.surfaceButton,
+                  backgroundColor: Lily2.surfaceButton,
                   borderWidth: 1,
-                  borderColor: LilyColors.hairlineBright,
+                  borderColor: Lily2.hairlineStrong,
                   opacity: loading ? 0.6 : 1,
                 }}
               >
                 {loading ? (
-                  <ActivityIndicator color={LilyColors.textBody} />
+                  <ActivityIndicator color={Lily2.textChip} />
                 ) : (
                   <Text
-                    style={{ fontFamily: LilyFonts.sansSemi, fontSize: 15, color: LilyColors.textPrimary }}
+                    style={{ fontFamily: LilyFonts.sansSemi, fontSize: 15, color: Lily2.text }}
                   >
                     Clear History
                   </Text>
@@ -265,7 +265,7 @@ export default function ManageDataScreen() {
                   fontSize: 12.5,
                   lineHeight: 20,
                   fontFamily: LilyFonts.sans,
-                  color: LilyColors.textFaint,
+                  color: Lily2.textFaint,
                 }}
               >
                 You&apos;ll be asked to confirm before this action is completed. No data is removed
@@ -281,7 +281,7 @@ export default function ManageDataScreen() {
         <View
           style={{
             flex: 1,
-            backgroundColor: LilyColors.scrim,
+            backgroundColor: Lily2.scrim,
             alignItems: 'center',
             justifyContent: 'center',
             paddingHorizontal: 26,
@@ -292,15 +292,15 @@ export default function ManageDataScreen() {
             style={{
               width: '100%',
               maxWidth: 340,
-              backgroundColor: LilyColors.surfaceCard,
+              backgroundColor: Lily2.surface,
               borderWidth: 1,
-              borderColor: LilyColors.hairlineBright,
+              borderColor: Lily2.hairlineStrong,
               borderRadius: 24,
               padding: 22,
             }}
           >
             <Text
-              style={{ fontFamily: LilyFonts.serif, fontSize: 21, color: LilyColors.textPrimary }}
+              style={{ fontFamily: LilyFonts.serif, fontSize: 21, color: Lily2.text }}
             >
               Clear session history?
             </Text>
@@ -310,7 +310,7 @@ export default function ManageDataScreen() {
                 fontSize: 13.5,
                 lineHeight: 22,
                 fontFamily: LilyFonts.sans,
-                color: LilyColors.textBody,
+                color: Lily2.textChip,
                 marginTop: 8,
               }}
             >
@@ -326,13 +326,13 @@ export default function ManageDataScreen() {
                   borderRadius: 100,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  backgroundColor: LilyColors.surfaceButton,
+                  backgroundColor: Lily2.surfaceButton,
                   borderWidth: 1,
-                  borderColor: LilyColors.hairlineBright,
+                  borderColor: Lily2.hairlineStrong,
                 }}
               >
                 <Text
-                  style={{ fontFamily: LilyFonts.sansSemi, fontSize: 14, color: LilyColors.textBody }}
+                  style={{ fontFamily: LilyFonts.sansSemi, fontSize: 14, color: Lily2.textChip }}
                 >
                   Cancel
                 </Text>
@@ -346,11 +346,11 @@ export default function ManageDataScreen() {
                   borderRadius: 100,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  backgroundColor: LilyColors.danger,
+                  backgroundColor: '#E5867A',
                 }}
               >
                 <Text
-                  style={{ fontFamily: LilyFonts.sansSemi, fontSize: 14, color: LilyColors.ground }}
+                  style={{ fontFamily: LilyFonts.sansSemi, fontSize: 14, color: Lily2.ground }}
                 >
                   Clear
                 </Text>

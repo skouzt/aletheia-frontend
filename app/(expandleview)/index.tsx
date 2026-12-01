@@ -1,5 +1,5 @@
 import { CloseX } from '@/components/lily/ui';
-import { LilyColors, LilyFonts } from '@/constants/lily';
+import { Lily2, LilyFonts } from '@/constants/lily';
 import { format } from 'date-fns';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -26,10 +26,10 @@ function getEmotionInfo(intensity: any) {
   const label = INTENSITY_LABELS[value - 1] || INTENSITY_LABELS[6];
 
   if (value >= 8)
-    return { label, color: LilyColors.accentBright, tint: 'rgba(110,242,176,0.12)', value };
+    return { label, color: Lily2.mint, tint: 'rgba(110,242,176,0.12)', value };
   if (value >= 4)
-    return { label, color: LilyColors.textSoft, tint: 'rgba(255,255,255,0.07)', value };
-  return { label, color: LilyColors.accent, tint: 'rgba(63,191,127,0.14)', value };
+    return { label, color: Lily2.textSecondary, tint: 'rgba(255,255,255,0.07)', value };
+  return { label, color: Lily2.accent, tint: 'rgba(63,191,127,0.14)', value };
 }
 
 export default function ExpandViewScreen() {
@@ -50,7 +50,7 @@ export default function ExpandViewScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: LilyColors.ground }}>
+    <View style={{ flex: 1, backgroundColor: Lily2.ground }}>
       {isVisible && (
         <Animated.View
           entering={SlideInDown.duration(600).delay(50)}
@@ -59,7 +59,7 @@ export default function ExpandViewScreen() {
             // Full height: at 92% the strip of black above read as a rendering gap
             // rather than a deliberate sheet, since the page behind is black too.
             flex: 1,
-            backgroundColor: LilyColors.ground,
+            backgroundColor: Lily2.ground,
 
             overflow: 'hidden',
           }}
@@ -81,7 +81,7 @@ export default function ExpandViewScreen() {
                     fontFamily: LilyFonts.serif,
                     fontSize: 30,
                     lineHeight: 34,
-                    color: LilyColors.textPrimary,
+                    color: Lily2.text,
                   }}
                 >
                   Session{'\n'}Summary
@@ -90,7 +90,7 @@ export default function ExpandViewScreen() {
                   style={{
                     fontSize: 13,
                     fontFamily: LilyFonts.sans,
-                    color: LilyColors.accent,
+                    color: Lily2.accent,
                     marginTop: 8,
                   }}
                 >
@@ -107,7 +107,7 @@ export default function ExpandViewScreen() {
                   borderRadius: 17,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  backgroundColor: LilyColors.ghostFill,
+                  backgroundColor: Lily2.surfaceButton,
                 }}
               >
                 <CloseX />
@@ -121,9 +121,9 @@ export default function ExpandViewScreen() {
               {/* Emotional state */}
               <View
                 style={{
-                  backgroundColor: LilyColors.surface,
+                  backgroundColor: Lily2.surface,
                   borderWidth: 1,
-                  borderColor: LilyColors.hairline,
+                  borderColor: Lily2.hairline,
                   borderRadius: 24,
                   padding: 18,
                   marginBottom: 24,
@@ -141,7 +141,7 @@ export default function ExpandViewScreen() {
                     style={{
                       fontSize: 16,
                       fontFamily: LilyFonts.sansSemi,
-                      color: LilyColors.textPrimary,
+                      color: Lily2.text,
                     }}
                   >
                     Emotional State
@@ -176,7 +176,7 @@ export default function ExpandViewScreen() {
                   }}
                 >
                   <Text
-                    style={{ fontSize: 12, fontFamily: LilyFonts.sans, color: LilyColors.textFaint }}
+                    style={{ fontSize: 12, fontFamily: LilyFonts.sans, color: Lily2.textFaint }}
                   >
                     Intensity
                   </Text>
@@ -184,7 +184,7 @@ export default function ExpandViewScreen() {
                     style={{
                       fontSize: 13,
                       fontFamily: LilyFonts.sansSemi,
-                      color: LilyColors.accent,
+                      color: Lily2.accent,
                     }}
                   >
                     {intensityValue}/10
@@ -200,7 +200,7 @@ export default function ExpandViewScreen() {
                         flex: 1,
                         borderRadius: 3,
                         backgroundColor:
-                          i < intensityValue ? LilyColors.accent : 'rgba(255,255,255,0.10)',
+                          i < intensityValue ? Lily2.accent : 'rgba(255,255,255,0.10)',
                       }}
                     />
                   ))}
@@ -215,7 +215,7 @@ export default function ExpandViewScreen() {
                       width: 6,
                       height: 6,
                       borderRadius: 3,
-                      backgroundColor: LilyColors.accent,
+                      backgroundColor: Lily2.accent,
                       marginRight: 9,
                     }}
                   />
@@ -224,7 +224,7 @@ export default function ExpandViewScreen() {
                       flex: 1,
                       fontSize: 16,
                       fontFamily: LilyFonts.sansSemi,
-                      color: LilyColors.textPrimary,
+                      color: Lily2.text,
                     }}
                   >
                     What We Discussed
@@ -233,9 +233,9 @@ export default function ExpandViewScreen() {
 
                 <View
                   style={{
-                    backgroundColor: LilyColors.surface,
+                    backgroundColor: Lily2.surface,
                     borderWidth: 1,
-                    borderColor: LilyColors.hairline,
+                    borderColor: Lily2.hairline,
                     borderRadius: 24,
                     padding: 18,
                   }}
@@ -245,7 +245,7 @@ export default function ExpandViewScreen() {
                       fontSize: 15,
                       lineHeight: 24,
                       fontFamily: LilyFonts.sans,
-                      color: LilyColors.textBody,
+                      color: Lily2.textChip,
                     }}
                   >
                     {summary

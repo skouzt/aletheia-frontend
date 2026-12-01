@@ -1,5 +1,6 @@
 import { ConnectionRetry } from "@/components/ConnectionRetry";
-import { LilyColors, LilyFonts } from "@/constants/lily";
+import { BreathingDot } from "@/components/entry/parts";
+import { Lily2, LilyFonts } from "@/constants/lily";
 import { useCheckOnboarding } from "@/hooks/useCheckOnboarding";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useAuth } from "@clerk/clerk-expo";
@@ -47,7 +48,7 @@ export default function Index() {
       <View
         style={{
           flex: 1,
-          backgroundColor: LilyColors.ground,
+          backgroundColor: Lily2.ground,
           justifyContent: "center",
           alignItems: "center",
         }}
@@ -56,21 +57,13 @@ export default function Index() {
           style={{
             fontFamily: LilyFonts.serif,
             fontSize: 40,
-            color: LilyColors.textPrimary,
+            color: Lily2.text,
+            marginBottom: 18,
           }}
         >
           Lily
         </Text>
-        <Text
-          style={{
-            fontSize: 13,
-            fontFamily: LilyFonts.sans,
-            color: LilyColors.textFaint,
-            marginTop: 10,
-          }}
-        >
-          Getting things ready for you…
-        </Text>
+        <BreathingDot size={8} />
       </View>
     );
   }

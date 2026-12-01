@@ -1,4 +1,5 @@
-import { LilyColors, LilyFonts } from '@/constants/lily';
+import { Rise } from '@/components/entry/parts';
+import { Lily2, LilyFonts } from '@/constants/lily';
 import { API_URL } from '@/config/api';
 import { BillingInterval } from '@/constants/pricing';
 import { usePricing } from '@/hooks/usePricing';
@@ -6,7 +7,7 @@ import { useAuth } from '@clerk/clerk-expo';
 import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { ActivityIndicator, Alert, TouchableOpacity, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
@@ -15,36 +16,36 @@ const TRIAL_STEPS = [
     key: 'today',
     icon: '🔓',
     title: 'Today',
-    body: 'Full access to Lily — every conversation, whenever it helps.',
+    body: 'Full access to Lily — chat and voice, whenever it helps.',
   },
   {
     key: 'reminder',
     icon: '🔔',
-    title: 'Day 02 · Reminder',
+    title: 'Day 2 · Reminder',
     body: 'We’ll send a gentle note that your trial is ending soon.',
   },
   {
     key: 'billing',
     icon: '✦',
-    title: 'Day 03 · Billing starts',
+    title: 'Day 3 · Billing starts',
     body: 'Your plan begins, unless you cancel any time before.',
   },
 ];
 
 function CloseIcon() {
   return (
-    <Svg width={13} height={13} viewBox="0 0 14 14" fill="none">
-      <Path d="M1 1l12 12M13 1L1 13" stroke={LilyColors.textPrimary} strokeWidth={1.7} strokeLinecap="round" />
+    <Svg width={12} height={12} viewBox="0 0 14 14" fill="none">
+      <Path d="M1 1l12 12M13 1L1 13" stroke={Lily2.text} strokeWidth={1.7} strokeLinecap="round" />
     </Svg>
   );
 }
 
 function CheckIcon() {
   return (
-    <Svg width={10} height={8} viewBox="0 0 10 8" fill="none">
+    <Svg width={14} height={11} viewBox="0 0 12 10" fill="none">
       <Path
-        d="M1 4.2l2.6 2.6L9 1.4"
-        stroke={LilyColors.accent}
+        d="M1 5.2l3.4 3.4L11 1.6"
+        stroke={Lily2.accent}
         strokeWidth={1.8}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -67,46 +68,30 @@ function PlanCard({
   onPress: () => void;
 }) {
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={onPress}
+      accessibilityRole="radio"
+      accessibilityState={{ selected }}
+      accessibilityLabel={`${label}, ${price}${unit}`}
       style={{
         borderRadius: 18,
         paddingVertical: 15,
         paddingHorizontal: 16,
-        backgroundColor: selected ? '#0F1512' : LilyColors.surfaceAlt,
+        backgroundColor: selected ? Lily2.surfaceRaised : Lily2.surface,
         borderWidth: 1.5,
-        borderColor: selected ? LilyColors.accent : LilyColors.hairline,
+        borderColor: selected ? Lily2.text : 'rgba(255,255,255,0.08)',
       }}
     >
-      <Text
-        style={{
-          fontSize: 13.5,
-          fontFamily: LilyFonts.sans,
-          color: selected ? LilyColors.textPrimary : LilyColors.textMuted,
-        }}
-      >
+      <Text style={{ fontSize: 13.5, fontFamily: LilyFonts.sans, color: Lily2.textSecondary }}>
         {label}
       </Text>
-      <Text
-        style={{
-          fontSize: 17,
-          fontFamily: LilyFonts.sansSemi,
-          color: selected ? LilyColors.textPrimary : LilyColors.textBody,
-          marginTop: 5,
-        }}
-      >
+      <Text style={{ fontSize: 18, fontFamily: LilyFonts.sansSemi, color: Lily2.text, marginTop: 5 }}>
         {price}
-        <Text
-          style={{
-            fontSize: 12.5,
-            fontFamily: LilyFonts.sans,
-            color: selected ? LilyColors.textMuted : LilyColors.textFaint,
-          }}
-        >
+        <Text style={{ fontSize: 12.5, fontFamily: LilyFonts.sans, color: Lily2.textFaint }}>
           {unit}
         </Text>
       </Text>
-    </TouchableOpacity>
+    </Pressable>
   );
 }
 
@@ -160,118 +145,98 @@ export default function TrialOfferScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: LilyColors.ground }}>
-      {/* Close */}
+    <View style={{ flex: 1, backgroundColor: Lily2.ground }}>
+      {/* Close — always available: the paywall is skippable */}
       <View
         style={{
           paddingTop: Math.max(insets.top, 20) + 14,
-          paddingHorizontal: 22,
+          paddingHorizontal: 18,
           flexDirection: 'row',
           justifyContent: 'flex-end',
         }}
       >
-        <TouchableOpacity
+        <Pressable
           onPress={() => router.back()}
-          hitSlop={10}
-          style={{
-            width: 34,
-            height: 34,
-            borderRadius: 17,
+          accessibilityRole="button"
+          accessibilityLabel="Close"
+          hitSlop={8}
+          style={({ pressed }) => ({
+            width: 38,
+            height: 38,
+            borderRadius: 19,
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: LilyColors.ghostFill,
-          }}
+            backgroundColor: pressed ? Lily2.surfacePressed : Lily2.surfaceButton,
+          })}
         >
           <CloseIcon />
-        </TouchableOpacity>
+        </Pressable>
       </View>
 
       <ScrollView
         style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: 8, paddingHorizontal: 24, paddingBottom: 8 }}
+        contentContainerStyle={{ paddingTop: 4, paddingHorizontal: 26, paddingBottom: 8 }}
       >
-        <Text
-          style={{
-            fontFamily: LilyFonts.serif,
-            fontSize: 34,
-            lineHeight: 39,
-            color: LilyColors.textPrimary,
-            marginTop: 16,
-          }}
-        >
-          Start your 3-day free trial to keep talking
-        </Text>
-        <Text
-          style={{
-            fontSize: 13.5,
-            lineHeight: 21,
-            fontFamily: LilyFonts.sans,
-            color: LilyColors.textMuted,
-            marginTop: 8,
-          }}
-        >
-          Unlimited conversations, summaries, and daily reflections.
-        </Text>
+        <Rise duration={600}>
+          <Text style={{ fontFamily: LilyFonts.serif, fontSize: 36, lineHeight: 40, color: Lily2.text }}>
+            Start your 3-day free trial to keep talking
+          </Text>
+        </Rise>
+        <Rise duration={600} delay={80}>
+          <Text style={{ fontSize: 14.5, lineHeight: 22, fontFamily: LilyFonts.sans, color: Lily2.textSecondary, marginTop: 10 }}>
+            Unlimited conversations, voice, and daily reflections.
+          </Text>
+        </Rise>
 
         {/* Trial timeline */}
-        <View style={{ marginTop: 28 }}>
+        <View style={{ marginTop: 30 }}>
           {TRIAL_STEPS.map((step, i) => (
-            <View key={step.key} style={{ flexDirection: 'row', gap: 14, paddingBottom: 22 }}>
-              {i < TRIAL_STEPS.length - 1 && (
+            <Rise key={step.key} duration={550} delay={(i + 1) * 120}>
+              <View style={{ flexDirection: 'row', gap: 16, paddingBottom: 24 }}>
+                {i < TRIAL_STEPS.length - 1 && (
+                  <View
+                    style={{
+                      position: 'absolute',
+                      left: 17,
+                      top: 38,
+                      bottom: 2,
+                      width: 1,
+                      backgroundColor: Lily2.hairlineStrong,
+                    }}
+                  />
+                )}
                 <View
                   style={{
-                    position: 'absolute',
-                    left: 17,
-                    top: 34,
-                    bottom: 0,
-                    width: 2,
-                    backgroundColor: 'rgba(27,127,81,0.35)',
-                  }}
-                />
-              )}
-              <View
-                style={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: 18,
-                  backgroundColor: LilyColors.accent,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Text style={{ fontSize: 15 }}>{step.icon}</Text>
-              </View>
-              <View style={{ flex: 1, paddingTop: 2 }}>
-                <Text
-                  style={{
-                    fontSize: 15,
-                    fontFamily: LilyFonts.sansSemi,
-                    color: LilyColors.accent,
+                    width: 36,
+                    height: 36,
+                    borderRadius: 18,
+                    backgroundColor: Lily2.surfaceButton,
+                    borderWidth: 1,
+                    borderColor: 'rgba(255,255,255,0.09)',
+                    alignItems: 'center',
+                    justifyContent: 'center',
                   }}
                 >
-                  {step.title}
-                </Text>
-                <Text
-                  style={{
-                    fontSize: 13.5,
-                    lineHeight: 22,
-                    fontFamily: LilyFonts.sans,
-                    color: LilyColors.textBody,
-                    marginTop: 4,
-                  }}
-                >
-                  {step.body}
-                </Text>
+                  <Text style={{ fontSize: 14, color: Lily2.text }}>{step.icon}</Text>
+                </View>
+                <View style={{ flex: 1, paddingTop: 3 }}>
+                  <Text style={{ fontSize: 15, fontFamily: LilyFonts.sansSemi, color: Lily2.text }}>
+                    {step.title}
+                  </Text>
+                  <Text style={{ fontSize: 14, lineHeight: 22, fontFamily: LilyFonts.sans, color: Lily2.textSecondary, marginTop: 4 }}>
+                    {step.body}
+                  </Text>
+                </View>
               </View>
-            </View>
+            </Rise>
           ))}
         </View>
       </ScrollView>
 
       {/* Plan picker + CTA */}
-      <View style={{ paddingHorizontal: 22, paddingBottom: Math.max(insets.bottom, 16) + 14 }}>
-        <View style={{ flexDirection: 'row', gap: 12, alignItems: 'stretch' }}>
+      <View style={{ paddingHorizontal: 22, paddingTop: 6, paddingBottom: Math.max(insets.bottom, 16) + 6 }}>
+        <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 12, alignItems: 'stretch' }}>
           <View style={{ flex: 1 }}>
             <PlanCard
               label="Monthly"
@@ -288,22 +253,15 @@ export default function TrialOfferScreen() {
                 style={{
                   position: 'absolute',
                   top: -11,
-                  right: 8,
-                  backgroundColor: LilyColors.accent,
+                  right: 10,
+                  backgroundColor: Lily2.accent,
                   borderRadius: 100,
                   paddingVertical: 4,
                   paddingHorizontal: 9,
                   zIndex: 2,
                 }}
               >
-                <Text
-                  style={{
-                    fontSize: 10.5,
-                    fontFamily: LilyFonts.sansBold,
-                    color: LilyColors.ground,
-                    letterSpacing: 0.3,
-                  }}
-                >
+                <Text style={{ fontSize: 10.5, fontFamily: LilyFonts.sansBold, color: '#04170D', letterSpacing: 0.3 }}>
                   SAVE {yearlySaving}%
                 </Text>
               </View>
@@ -318,73 +276,39 @@ export default function TrialOfferScreen() {
           </View>
         </View>
 
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 8,
-            marginTop: 18,
-          }}
-        >
-          <View
-            style={{
-              width: 20,
-              height: 20,
-              borderRadius: 10,
-              backgroundColor: 'rgba(63,191,127,0.16)',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <CheckIcon />
-          </View>
-          <Text style={{ fontSize: 14, fontFamily: LilyFonts.sans, color: LilyColors.textStrong }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 18 }}>
+          <CheckIcon />
+          <Text style={{ fontSize: 14, fontFamily: LilyFonts.sans, color: Lily2.textChip }}>
             No payment due now
           </Text>
         </View>
 
-        <TouchableOpacity
+        <Pressable
           onPress={handleStartTrial}
           disabled={isLoading}
-          style={{
-            marginTop: 16,
-            backgroundColor: isLoading
-              ? 'rgba(63,191,127,0.5)'
-              : LilyColors.accent,
+          accessibilityRole="button"
+          accessibilityLabel="Start my 3-day free trial"
+          style={({ pressed }) => ({
+            marginTop: 14,
+            height: 56,
             borderRadius: 100,
-            paddingVertical: 17,
-            paddingHorizontal: 20,
             alignItems: 'center',
-            transform: [{ scale: 1 }],
-            shadowColor: LilyColors.accent,
-            shadowOffset: { width: 0, height: 8 },
-            shadowOpacity: 0.22,
-            shadowRadius: 26,
-            elevation: 8,
-          }}
+            justifyContent: 'center',
+            backgroundColor: pressed ? Lily2.ctaPressed : Lily2.cta,
+            opacity: isLoading ? 0.7 : 1,
+            transform: [{ scale: pressed ? 0.98 : 1 }],
+          })}
         >
           {isLoading ? (
-            <ActivityIndicator color={LilyColors.ground} />
+            <ActivityIndicator color={Lily2.ctaText} />
           ) : (
-            <Text
-              style={{ fontSize: 16, fontFamily: LilyFonts.sansSemi, color: LilyColors.ground }}
-            >
+            <Text style={{ fontSize: 15.5, fontFamily: LilyFonts.sansSemi, color: Lily2.ctaText }}>
               Start my 3-day free trial
             </Text>
           )}
-        </TouchableOpacity>
+        </Pressable>
 
-        <Text
-          style={{
-            textAlign: 'center',
-            fontSize: 11.5,
-            lineHeight: 18,
-            fontFamily: LilyFonts.sans,
-            color: LilyColors.textFaint,
-            marginTop: 12,
-          }}
-        >
+        <Text style={{ textAlign: 'center', fontSize: 12, lineHeight: 18, fontFamily: LilyFonts.sans, color: Lily2.textFaint, marginTop: 12 }}>
           {footerFor(interval)}
         </Text>
       </View>

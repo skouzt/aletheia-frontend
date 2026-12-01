@@ -1,18 +1,12 @@
-import {
-  ArrowRight,
-  LilyPageTitle,
-  LilyScreen,
-  LilyScroll,
-  LilySectionTitle,
-} from '@/components/lily/ui';
-import { LilyColors, LilyFonts } from '@/constants/lily';
+import { CARD_BG, DisplayTitle, Rise, useMenuClearance } from '@/components/space/ui';
+import { Lily2, LilyFonts } from '@/constants/lily';
 import { useAuth } from '@clerk/clerk-expo';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { markSummariesFresh, shouldRevalidate } from '@/state/summariesFreshness';
 import { format } from 'date-fns';
 import { useFocusEffect, useRouter } from 'expo-router';
-import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, TouchableOpacity, RefreshControl, ScrollView, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Alert, Pressable, RefreshControl, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import {
   createAnimatedComponent,
   useAnimatedProps,
@@ -85,144 +79,28 @@ function encodeForUrl(text: string): string {
   return encodeURIComponent(text.replace(/\n/g, ' '));
 }
 
-/**
- * Mood chips stay inside the mint family on purpose — the design brief calls for a
- * journal, not a dashboard, so a hard day is never coloured like an alarm.
- */
-function getEmotionInfo(intensity: any) {
-  try {
-    const value = Math.min(10, Math.max(1, Math.round(Number(intensity) || 7)));
-    const label = (INTENSITY_MAP[value - 1] || INTENSITY_MAP[6]).label;
+// Insights from Lily ("Patterns Noticed" / "Key Takeaways"): the insights backend
+// route is not live yet and nothing here carries insight data, so the section is
+// omitted rather than shown as "coming soon" placeholders. Re-add above the
+// sessions list once the route exists.
 
-    if (value >= 8) return { label, color: LilyColors.accentBright, tint: 'rgba(110,242,176,0.12)' };
-    if (value >= 4) return { label, color: LilyColors.textSoft, tint: 'rgba(255,255,255,0.07)' };
-    return { label, color: LilyColors.accent, tint: 'rgba(63,191,127,0.14)' };
-  } catch {
-    return { label: 'Neutral', color: LilyColors.textSoft, tint: 'rgba(255,255,255,0.07)' };
-  }
+const TINTS = ['#E0A3A0', '#8FB8D8', '#8FBF9F']; // rose, sky, sage — cycled per session
+
+function tintBg(hex: string) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},0.16)`;
 }
-
-const INSIGHT_CARDS = [
-  {
-    icon: '💡',
-    tint: 'rgba(63,191,127,0.16)',
-    title: 'Patterns Noticed',
-    status: 'Coming soon',
-    body: 'Lily will notice patterns in your sessions and help you understand recurring emotional themes.',
-  },
-  {
-    icon: '🗝️',
-    tint: 'rgba(110,242,176,0.14)',
-    title: 'Key Takeaways',
-    status: 'Coming soon',
-    body: 'Important insights and reflections from your sessions will be gathered here for you.',
-  },
-];
-
-const StaticInsights = memo(() => (
-  <View key="static-insights">
-    <LilySectionTitle style={{ paddingTop: 8, paddingHorizontal: 18, paddingBottom: 9 } as never}>
-      Insights from Lily
-    </LilySectionTitle>
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={{ gap: 10, paddingHorizontal: 18, paddingBottom: 4 }}
-    >
-      {INSIGHT_CARDS.map((card) => (
-        <View
-          key={card.title}
-          style={{
-            width: 210,
-            backgroundColor: LilyColors.surfaceRaisedAlt,
-            borderWidth: 1,
-            borderColor: LilyColors.hairlineFaint,
-            borderRadius: 18,
-            paddingHorizontal: 13,
-            paddingTop: 13,
-            paddingBottom: 12,
-          }}
-        >
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 }}>
-            <View
-              style={{
-                width: 30,
-                height: 30,
-                borderRadius: 15,
-                backgroundColor: card.tint,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Text style={{ fontSize: 13 }}>{card.icon}</Text>
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text
-                style={{
-                  fontSize: 13,
-                  fontFamily: LilyFonts.sansSemi,
-                  color: LilyColors.textPrimary,
-                }}
-              >
-                {card.title}
-              </Text>
-              <Text
-                style={{
-                  fontSize: 10.5,
-                  fontFamily: LilyFonts.sans,
-                  color: LilyColors.textFaint,
-                  marginTop: 1,
-                }}
-              >
-                {card.status}
-              </Text>
-            </View>
-          </View>
-
-          <Text
-            style={{
-              fontSize: 11.5,
-              lineHeight: 17.8,
-              fontFamily: LilyFonts.sans,
-              color: LilyColors.textSoft,
-              marginTop: 10,
-            }}
-          >
-            {card.body}
-          </Text>
-
-          <View
-            style={{
-              marginTop: 11,
-              backgroundColor: 'rgba(63,191,127,0.10)',
-              borderRadius: 11,
-              padding: 8,
-              alignItems: 'center',
-            }}
-          >
-            <Text
-              style={{ fontSize: 11.5, fontFamily: LilyFonts.sansSemi, color: LilyColors.accentBright }}
-            >
-              Coming Soon
-            </Text>
-          </View>
-        </View>
-      ))}
-    </ScrollView>
-  </View>
-));
-StaticInsights.displayName = 'StaticInsights';
 
 function SummarySkeleton() {
   const blockStyle = {
-    borderRadius: 24,
-    backgroundColor: LilyColors.surface,
+    borderRadius: 22,
+    backgroundColor: CARD_BG,
     borderWidth: 1,
-    borderColor: LilyColors.hairline,
+    borderColor: 'rgba(255,255,255,0.07)',
   } as const;
 
   return (
-    <View style={{ paddingHorizontal: 22, paddingTop: 8, gap: 16 }}>
+    <View style={{ paddingHorizontal: 18, paddingTop: 8, gap: 12 }}>
       <View style={[blockStyle, { height: 26, width: 190, borderRadius: 12 }]} />
       <View style={[blockStyle, { height: 190 }]} />
       <View style={[blockStyle, { height: 210 }]} />
@@ -522,40 +400,39 @@ export default function SessionSummariesScreen() {
       .join(' ');
   }, [journey]);
 
-  return (
-    <LilyScreen>
-      <LilyPageTitle>Summaries &amp; Insights</LilyPageTitle>
+  const topPad = useMenuClearance();
 
-      <LilyScroll
-        contentContainerStyle={{ paddingTop: 6, paddingBottom: 38 }}
+  return (
+    <View style={{ flex: 1, backgroundColor: Lily2.ground }}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingTop: topPad, paddingBottom: 38 }}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor={LilyColors.accent}
-            colors={[LilyColors.accent]}
-            progressBackgroundColor={LilyColors.surface}
+            tintColor={Lily2.accent}
+            colors={[Lily2.accent]}
+            progressBackgroundColor={Lily2.surface}
           />
         }
       >
+        <Rise style={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: 6 }}>
+          <DisplayTitle>Your days</DisplayTitle>
+        </Rise>
+
         {isReady ? (
           <>
-            <StaticInsights />
-
             {journey.length >= 2 && (
               <View>
-                <LilySectionTitle
-                  style={{ paddingTop: 20, paddingHorizontal: 18, paddingBottom: 9 } as never}
-                >
-                  Your Emotional Journey
-                </LilySectionTitle>
+                <Text style={sectionTitle}>Your Emotional Journey</Text>
                 <View
                   style={{
                     marginHorizontal: 18,
-                    backgroundColor: LilyColors.surfaceRaisedAlt,
+                    backgroundColor: CARD_BG,
                     borderWidth: 1,
-                    borderColor: LilyColors.hairlineFaint,
-                    borderRadius: 18,
+                    borderColor: 'rgba(255,255,255,0.07)',
+                    borderRadius: 22,
                     paddingTop: 14,
                     paddingHorizontal: 13,
                     paddingBottom: 10,
@@ -576,31 +453,27 @@ export default function SessionSummariesScreen() {
                         y2={CHART_HEIGHT}
                         gradientUnits="userSpaceOnUse"
                       >
-                        <Stop offset="0" stopColor={LilyColors.accent} stopOpacity="0.22" />
-                        <Stop offset="1" stopColor={LilyColors.accent} stopOpacity="0" />
+                        <Stop offset="0" stopColor={Lily2.accent} stopOpacity="0.22" />
+                        <Stop offset="1" stopColor={Lily2.accent} stopOpacity="0" />
                       </LinearGradient>
                     </Defs>
                     <Path d={`${journeyPath} V ${CHART_HEIGHT} H 0 Z`} fill="url(#lilyJourney)" />
                     <AnimatedPath
                       d={journeyPath}
-                      stroke={LilyColors.accent}
+                      stroke={Lily2.accent}
                       strokeWidth="2.4"
                       strokeLinecap="round"
                       fill="none"
                       strokeDasharray="1000"
                       animatedProps={animatedProps}
                     />
-                    {journey.length > 0 && (
-                      <>
-                        <Circle cx={0} cy={intensityToY(journey[0].intensity)} r={4} fill={LilyColors.accent} />
-                        <Circle
-                          cx={CHART_WIDTH}
-                          cy={intensityToY(journey[journey.length - 1].intensity)}
-                          r={4}
-                          fill={LilyColors.accent}
-                        />
-                      </>
-                    )}
+                    <Circle cx={0} cy={intensityToY(journey[0].intensity)} r={4} fill={Lily2.accent} />
+                    <Circle
+                      cx={CHART_WIDTH}
+                      cy={intensityToY(journey[journey.length - 1].intensity)}
+                      r={4}
+                      fill={Lily2.accent}
+                    />
                   </Svg>
 
                   <View
@@ -614,11 +487,7 @@ export default function SessionSummariesScreen() {
                     {journey.slice(-7).map((p, i) => (
                       <Text
                         key={i}
-                        style={{
-                          fontSize: 10,
-                          fontFamily: LilyFonts.sansSemi,
-                          color: LilyColors.textFaint,
-                        }}
+                        style={{ fontSize: 10, fontFamily: LilyFonts.sansSemi, color: Lily2.textFaint }}
                       >
                         {safeFormatDate(p.date, 'EEE')}
                       </Text>
@@ -630,25 +499,21 @@ export default function SessionSummariesScreen() {
 
             {sessions.length > 0 && (
               <View>
-                <LilySectionTitle
-                  style={{ paddingTop: 20, paddingHorizontal: 18, paddingBottom: 9 } as never}
-                >
-                  Recent Sessions
-                </LilySectionTitle>
+                <Text style={sectionTitle}>Recent Sessions</Text>
 
-                <View style={{ gap: 9, paddingHorizontal: 18 }}>
+                <View style={{ gap: 10, paddingHorizontal: 18 }}>
                   {sessions.map((session, i) => {
                     if (!session) return null;
-                    try {
-                      const emotion = getEmotionInfo(session.session_intensity);
-                      const dateStr = session.created_at || session.date;
-                      const sessionDate = new Date(dateStr);
+                    const sessionDate = new Date(session.created_at || session.date);
+                    if (isNaN(sessionDate.getTime())) return null;
+                    const tint = TINTS[i % TINTS.length];
+                    const label = session.title || `Session on ${safeFormatDate(sessionDate, 'MMMM d')}`;
 
-                      if (isNaN(sessionDate.getTime())) return null;
-
-                      return (
-                        <TouchableOpacity
-                          key={session.id}
+                    return (
+                      <Rise key={session.id} delay={Math.min(i, 6) * 60}>
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel={`${label}, ${safeFormatDate(sessionDate, 'MMMM d')}. View details`}
                           onPress={() => {
                             try {
                               router.push({
@@ -663,116 +528,85 @@ export default function SessionSummariesScreen() {
                               Alert.alert('Error', 'Failed to open session details');
                             }
                           }}
-                          style={{
-                            backgroundColor: LilyColors.surfaceRaisedAlt,
+                          style={({ pressed }) => ({
+                            backgroundColor: pressed ? '#131313' : CARD_BG,
                             borderWidth: 1,
-                            borderColor: LilyColors.hairlineFaint,
-                            borderRadius: 18,
-                            paddingHorizontal: 14,
-                            paddingTop: 13,
-                            paddingBottom: 12,
-                          }}
+                            borderColor: 'rgba(255,255,255,0.07)',
+                            borderRadius: 22,
+                            padding: 16,
+                            flexDirection: 'row',
+                            gap: 16,
+                            alignItems: 'flex-start',
+                          })}
                         >
-                          <Text
-                            style={{
-                              fontSize: 13,
-                              fontFamily: LilyFonts.sansSemi,
-                              color: LilyColors.textPrimary,
-                            }}
-                          >
-                            Session on {safeFormatDate(sessionDate, 'MMMM d, yyyy')}
-                          </Text>
-                          <Text
-                            style={{
-                              fontSize: 10.5,
-                              fontFamily: LilyFonts.sans,
-                              color: LilyColors.textFaint,
-                              marginTop: 2,
-                            }}
-                          >
-                            {safeFormatDate(sessionDate, 'h:mm a')}
-                          </Text>
-
-                          <Text
-                            style={{
-                              fontSize: 12.5,
-                              fontFamily: LilyFonts.sansSemi,
-                              color: LilyColors.textStrong,
-                              marginTop: 9,
-                            }}
-                          >
-                            {session.title}
-                          </Text>
-
                           <View
                             style={{
-                              flexDirection: 'row',
+                              width: 52,
+                              height: 60,
+                              borderRadius: 16,
+                              backgroundColor: tintBg(tint),
                               alignItems: 'center',
-                              gap: 8,
-                              marginTop: 10,
+                              justifyContent: 'center',
                             }}
                           >
-                            <View
+                            <Text style={{ fontFamily: LilyFonts.serif, fontSize: 26, lineHeight: 28, color: tint }}>
+                              {safeFormatDate(sessionDate, 'dd')}
+                            </Text>
+                            <Text
                               style={{
-                                backgroundColor: emotion.tint,
-                                borderRadius: 100,
-                                paddingVertical: 4,
-                                paddingHorizontal: 9,
+                                fontSize: 10,
+                                fontFamily: LilyFonts.sansSemi,
+                                letterSpacing: 0.6,
+                                textTransform: 'uppercase',
+                                color: tint,
+                                opacity: 0.8,
+                                marginTop: 3,
                               }}
                             >
-                              <Text
-                                style={{
-                                  fontSize: 10.5,
-                                  fontFamily: LilyFonts.sansMedium,
-                                  color: emotion.color,
-                                }}
-                              >
-                                {emotion.label}
-                              </Text>
-                            </View>
-                            <View style={{ flex: 1 }} />
-                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-                              <Text
-                                style={{
-                                  fontSize: 11.5,
-                                  fontFamily: LilyFonts.sansSemi,
-                                  color: LilyColors.accentBright,
-                                }}
-                              >
-                                View Details
-                              </Text>
-                              <ArrowRight />
-                            </View>
+                              {safeFormatDate(sessionDate, 'MMM')}
+                            </Text>
                           </View>
-                        </TouchableOpacity>
-                      );
-                    } catch {
-                      return null;
-                    }
+                          <View style={{ flex: 1, minWidth: 0 }}>
+                            <Text style={{ fontSize: 15, fontFamily: LilyFonts.sansSemi, color: Lily2.text }}>
+                              {label}
+                            </Text>
+                            {!!session.summary && (
+                              <Text
+                                numberOfLines={3}
+                                style={{
+                                  fontSize: 14,
+                                  lineHeight: 21,
+                                  fontFamily: LilyFonts.sans,
+                                  color: Lily2.textChip,
+                                  marginTop: 6,
+                                }}
+                              >
+                                {session.summary}
+                              </Text>
+                            )}
+                          </View>
+                        </Pressable>
+                      </Rise>
+                    );
                   })}
 
                   {!!hasMore && (
                     <TouchableOpacity
                       onPress={loadMore}
                       disabled={loading}
+                      accessibilityRole="button"
+                      accessibilityLabel="Load more sessions"
                       style={{
-                        backgroundColor: LilyColors.surfaceRaisedAlt,
+                        minHeight: 48,
                         borderWidth: 1,
-                        borderColor: LilyColors.hairlineFaint,
-                        borderRadius: 18,
-                        padding: 13,
+                        borderColor: Lily2.hairlineStrong,
+                        borderRadius: 100,
                         alignItems: 'center',
-                        marginTop: 2,
+                        justifyContent: 'center',
                       }}
                     >
-                      <Text
-                        style={{
-                          fontFamily: LilyFonts.sansSemi,
-                          fontSize: 14,
-                          color: LilyColors.accent,
-                        }}
-                      >
-                        {loading ? 'Loading…' : 'Load More'}
+                      <Text style={{ fontFamily: LilyFonts.sansSemi, fontSize: 13.5, color: Lily2.textChip }}>
+                        {loading ? 'Loading…' : 'Load more'}
                       </Text>
                     </TouchableOpacity>
                   )}
@@ -786,8 +620,8 @@ export default function SessionSummariesScreen() {
                 <Text
                   style={{
                     fontFamily: LilyFonts.serif,
-                    fontSize: 22,
-                    color: LilyColors.textPrimary,
+                    fontSize: 24,
+                    color: Lily2.text,
                     marginTop: 16,
                     textAlign: 'center',
                   }}
@@ -799,33 +633,31 @@ export default function SessionSummariesScreen() {
                     fontSize: 13.5,
                     lineHeight: 22,
                     fontFamily: LilyFonts.sans,
-                    color: LilyColors.textFaint,
+                    color: Lily2.textFaint,
                     textAlign: 'center',
                     marginTop: 8,
                   }}
                 >
                   Once you and Lily have talked, your reflections will gather here.
                 </Text>
-                <TouchableOpacity
+                <Pressable
                   onPress={() => router.push('/(chat)')}
-                  style={{
+                  accessibilityRole="button"
+                  accessibilityLabel="Talk to Lily"
+                  style={({ pressed }) => ({
                     marginTop: 22,
-                    backgroundColor: LilyColors.accent,
+                    height: 48,
+                    paddingHorizontal: 26,
                     borderRadius: 100,
-                    paddingVertical: 13,
-                    paddingHorizontal: 24,
-                  }}
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: pressed ? Lily2.ctaPressed : Lily2.cta,
+                  })}
                 >
-                  <Text
-                    style={{
-                      fontSize: 14,
-                      fontFamily: LilyFonts.sansSemi,
-                      color: LilyColors.ground,
-                    }}
-                  >
+                  <Text style={{ fontSize: 14, fontFamily: LilyFonts.sansSemi, color: Lily2.ctaText }}>
                     Talk to Lily
                   </Text>
-                </TouchableOpacity>
+                </Pressable>
               </View>
             )}
 
@@ -833,9 +665,9 @@ export default function SessionSummariesScreen() {
               <Text
                 style={{
                   textAlign: 'center',
-                  fontSize: 10,
+                  fontSize: 11.5,
                   fontFamily: LilyFonts.sans,
-                  color: LilyColors.textFaint,
+                  color: '#52524F',
                   paddingTop: 16,
                   paddingHorizontal: 22,
                 }}
@@ -847,7 +679,16 @@ export default function SessionSummariesScreen() {
         ) : (
           <SummarySkeleton />
         )}
-      </LilyScroll>
-    </LilyScreen>
+      </ScrollView>
+    </View>
   );
 }
+
+const sectionTitle = {
+  fontSize: 15,
+  fontFamily: LilyFonts.sansSemi,
+  color: Lily2.text,
+  paddingTop: 26,
+  paddingHorizontal: 18,
+  paddingBottom: 12,
+} as const;

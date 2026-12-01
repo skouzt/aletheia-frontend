@@ -1,16 +1,17 @@
-import { LilyColors, LilyFonts } from '@/constants/lily';
+import { Lily2, LilyFonts } from '@/constants/lily';
 import {
-  LilyGhostButton,
-  LilyPageTitle,
-  LilyRow,
-  LilyScreen,
-  LilyScroll,
-  LilyToggle,
-} from '@/components/lily/ui';
+  CARD_BG,
+  Chevron,
+  DANGER,
+  DisplayTitle,
+  Rise,
+  Switch,
+  useMenuClearance,
+} from '@/components/space/ui';
 import { useSubscription } from '@/hooks/useSubscription';
 import { usePersonalization } from '@/hooks/usePersonalization';
 import { clearCache } from '@/state/personalization';
-import { useAuth, useClerk } from '@clerk/clerk-expo';
+import { useAuth, useClerk, useUser } from '@clerk/clerk-expo';
 import Constants from 'expo-constants';
 import * as Linking from 'expo-linking';
 import {
@@ -23,31 +24,111 @@ import {
 } from '@/services/pushNotifications';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, TouchableOpacity, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
 /** Falls back only if expoConfig is somehow unavailable; app.json is the source. */
-const APP_VERSION = Constants.expoConfig?.version ?? '—';
+const APP_VERSION = Constants.expoConfig?.version ?? '';
 
-function GroupTitle({ children }: { children: React.ReactNode }) {
+const TINTS = {
+  lav: '#ACA6E0',
+  rose: '#E0A3A0',
+  amber: '#E3BC7E',
+  sky: '#8FB8D8',
+  sage: '#8FBF9F',
+  coral: '#E8907E',
+} as const;
+
+function tileBg(name: keyof typeof TINTS) {
+  const n = parseInt(TINTS[name].slice(1), 16);
+  return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},0.16)`;
+}
+
+type Row = {
+  icon: string;
+  tint: keyof typeof TINTS;
+  label: string;
+  sub?: string;
+  value?: string;
+  onPress?: () => void;
+  toggle?: { value: boolean; onChange: (v: boolean) => void };
+};
+
+function SettingsRow({ row }: { row: Row }) {
+  const { toggle } = row;
   return (
-    <Text
-      style={{
-        fontSize: 15,
-        fontFamily: LilyFonts.sansBold,
-        color: LilyColors.textPrimary,
-        paddingHorizontal: 2,
-        paddingBottom: 12,
-      }}
+    <Pressable
+      onPress={toggle ? () => toggle.onChange(!toggle.value) : row.onPress}
+      disabled={!toggle && !row.onPress}
+      accessibilityRole={toggle ? undefined : 'button'}
+      accessibilityLabel={row.label}
+      style={({ pressed }) => ({
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 14,
+        minHeight: 46,
+        paddingVertical: 10,
+        paddingLeft: 10,
+        paddingRight: 14,
+        backgroundColor: pressed ? Lily2.surfaceRaised : CARD_BG,
+        borderWidth: 1,
+        borderColor: 'rgba(255,255,255,0.08)',
+        borderRadius: 14,
+      })}
     >
-      {children}
-    </Text>
+      <View
+        style={{
+          width: 32,
+          height: 32,
+          borderRadius: 10,
+          backgroundColor: tileBg(row.tint),
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <Text style={{ fontSize: 15 }}>{row.icon}</Text>
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontSize: 14.5, fontFamily: LilyFonts.sans, color: Lily2.text }}>
+          {row.label}
+        </Text>
+        {!!row.sub && (
+          <Text
+            style={{
+              fontSize: 11.5,
+              lineHeight: 15.5,
+              fontFamily: LilyFonts.sans,
+              color: Lily2.textFaint,
+              marginTop: 2,
+            }}
+          >
+            {row.sub}
+          </Text>
+        )}
+      </View>
+      {toggle ? (
+        <Switch value={toggle.value} onChange={toggle.onChange} label={row.label} />
+      ) : (
+        <>
+          {!!row.value && (
+            <Text style={{ fontSize: 12, fontFamily: LilyFonts.sans, color: Lily2.textFaint }}>
+              {row.value}
+            </Text>
+          )}
+          {!!row.onPress && <Chevron />}
+        </>
+      )}
+    </Pressable>
   );
 }
+
 
 export default function SettingsScreen() {
   const { signOut } = useClerk();
   const { userId, getToken } = useAuth();
   const router = useRouter();
+  const { user } = useUser();
+  const topPad = useMenuClearance();
+  const initial = (user?.firstName || user?.primaryEmailAddress?.emailAddress || 'Y').trim().charAt(0).toUpperCase() || 'Y';
   const { plan, status, isTrialing, loading: subLoading } = useSubscription();
 
   // Server-backed so the tone is right even on a device that has never opened the
@@ -97,7 +178,6 @@ export default function SettingsScreen() {
     };
   }, []);
   const [frequency, setFrequency] = useState<'Daily' | 'Weekdays'>('Daily');
-  const [showFrequencyOptions, setShowFrequencyOptions] = useState(false);
 
   const handleToggleNotifications = async (value: boolean) => {
     if (savingNotifications) return;
@@ -160,144 +240,153 @@ export default function SettingsScreen() {
     }
   };
 
+
+  const groups: { title: string; rows: Row[] }[] = [
+    {
+      title: 'Account',
+      rows: [
+        { icon: '👤', tint: 'lav', label: 'Your Profile', onPress: () => router.push('/(profile)') },
+        // Not in the design's Settings, but this is the only in-app entry to it besides
+        // the menu, and it carries the live tone.
+        {
+          icon: '🌸',
+          tint: 'rose',
+          label: 'Personalization',
+          value: tone,
+          onPress: () => router.push('/(personalization)'),
+        },
+        {
+          icon: '💳',
+          tint: 'amber',
+          label: 'Subscription',
+          value: subscriptionValue,
+          onPress: () => router.push('/(subscription)'),
+        },
+        // Design row "Sessions & Usage" opens the Days screen.
+        { icon: '⏳', tint: 'sky', label: 'Sessions & Usage', onPress: () => router.push('/summary') },
+      ],
+    },
+    {
+      title: 'Privacy',
+      rows: [
+        { icon: '📄', tint: 'sage', label: 'Data Privacy Policy', onPress: () => router.push('/(privacy)') },
+        { icon: '⚙️', tint: 'sky', label: 'Manage Your Data', onPress: () => router.push('/(managedata)') },
+      ],
+    },
+    {
+      title: 'Notifications',
+      rows: [
+        {
+          icon: '🔔',
+          tint: 'coral',
+          label: 'Enable Notifications',
+          sub: 'Adjust your daily check-in reminders',
+          toggle: { value: notificationsEnabled, onChange: handleToggleNotifications },
+        },
+        {
+          icon: '🕐',
+          tint: 'amber',
+          label: 'Frequency',
+          value: frequency,
+          onPress: notificationsEnabled
+            ? () => setFrequency((f) => (f === 'Daily' ? 'Weekdays' : 'Daily'))
+            : undefined,
+        },
+      ],
+    },
+    {
+      title: 'Help & Support',
+      rows: [
+        { icon: '❓', tint: 'lav', label: 'Help Center', onPress: () => router.push('/(support)') },
+        {
+          icon: '✉️',
+          tint: 'sky',
+          label: 'Contact Support',
+          onPress: () => Linking.openURL('mailto:skouzt3@gmail.com'),
+        },
+        { icon: '🤍', tint: 'rose', label: 'Safety Resources', onPress: () => router.push('/(support)') },
+      ],
+    },
+  ];
+
   return (
-    <LilyScreen>
-      <LilyPageTitle>Settings</LilyPageTitle>
-
-      <LilyScroll contentContainerStyle={{ paddingTop: 8, paddingHorizontal: 22, paddingBottom: 46 }}>
-        {/* ── Account ────────────────────────────────────────────────────── */}
-        <View style={{ marginTop: 26 }}>
-          <GroupTitle>Account</GroupTitle>
-          <View style={{ gap: 10 }}>
-            <LilyRow icon="👤" label="Your Profile" onPress={() => router.push('/(profile)')} />
-            {/* 🌸 rather than the design's ◎ — that glyph has no emoji presentation
-                on Android, so it rendered as a hairline outline next to the
-                full-colour icons around it. Matches LilyMenu's "How Lily talks to
-                me", which opens this same screen. */}
-            <LilyRow
-              icon="🌸"
-              label="Personalization"
-              value={tone}
-              onPress={() => router.push('/(personalization)')}
-            />
-            <LilyRow
-              icon="💳"
-              label="Subscription"
-              value={subscriptionValue}
-              onPress={() => router.push('/(subscription)')}
-            />
+    <View style={{ flex: 1, backgroundColor: Lily2.ground }}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingTop: topPad, paddingHorizontal: 18, paddingBottom: 46 }}
+      >
+        <Rise style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 14, paddingHorizontal: 2 }}>
+          <View style={{ flex: 1 }}>
+            <DisplayTitle>Settings</DisplayTitle>
           </View>
-        </View>
+          <Pressable
+            onPress={() => router.push('/(profile)')}
+            accessibilityRole="button"
+            accessibilityLabel="Your profile"
+            style={{
+              width: 52,
+              height: 52,
+              borderRadius: 26,
+              backgroundColor: '#2A2440',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Text style={{ fontFamily: LilyFonts.serif, fontSize: 24, color: '#CFC9F2' }}>
+              {initial}
+            </Text>
+          </Pressable>
+        </Rise>
 
-        {/* ── Privacy ────────────────────────────────────────────────────── */}
-        <View style={{ marginTop: 26 }}>
-          <GroupTitle>Privacy</GroupTitle>
-          <View style={{ gap: 10 }}>
-            <LilyRow
-              icon="📄"
-              label="Data Privacy Policy"
-              onPress={() => router.push('/(privacy)')}
-            />
-            <LilyRow
-              icon="⚙️"
-              label="Manage Your Data"
-              onPress={() => router.push('/(managedata)')}
-            />
-          </View>
-        </View>
+        {groups.map((g, gi) => (
+          <Rise key={g.title} delay={gi * 70} style={{ marginTop: 22 }}>
+            <Text
+              style={{
+                fontSize: 14,
+                fontFamily: LilyFonts.sansBold,
+                color: Lily2.text,
+                paddingHorizontal: 2,
+                paddingBottom: 10,
+              }}
+            >
+              {g.title}
+            </Text>
+            <View style={{ gap: 10 }}>
+              {g.rows.map((r) => (
+                <SettingsRow key={r.label} row={r} />
+              ))}
+            </View>
+          </Rise>
+        ))}
 
-        {/* ── Notifications ──────────────────────────────────────────────── */}
-        <View style={{ marginTop: 26 }}>
-          <GroupTitle>Notifications</GroupTitle>
-          <View style={{ gap: 10 }}>
-            <LilyRow
-              icon="🔔"
-              label="Enable Notifications"
-              sub="Adjust your daily check-in reminders"
-              showChevron={false}
-              right={
-                <LilyToggle value={notificationsEnabled} onChange={handleToggleNotifications} />
-              }
-            />
-            <LilyRow
-              icon="🕐"
-              label="Frequency"
-              value={frequency}
-              onPress={
-                notificationsEnabled ? () => setShowFrequencyOptions((prev) => !prev) : undefined
-              }
-            />
-
-            {notificationsEnabled && showFrequencyOptions && (
-              <View
-                style={{
-                  backgroundColor: LilyColors.surfaceRaised,
-                  borderWidth: 1,
-                  borderColor: LilyColors.hairline,
-                  borderRadius: 18,
-                  paddingHorizontal: 16,
-                  marginLeft: 38,
-                }}
-              >
-                {(['Daily', 'Weekdays'] as const).map((option) => (
-                  <TouchableOpacity
-                    key={option}
-                    onPress={() => {
-                      setFrequency(option);
-                      setShowFrequencyOptions(false);
-                    }}
-                    style={{
-                      paddingVertical: 13,
-                      flexDirection: 'row',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <Text
-                      style={{
-                        fontSize: 14,
-                        fontFamily: LilyFonts.sans,
-                        color: LilyColors.textBody,
-                      }}
-                    >
-                      {option}
-                    </Text>
-                    {frequency === option && (
-                      <Text style={{ color: LilyColors.accent, fontSize: 14 }}>✓</Text>
-                    )}
-                  </TouchableOpacity>
-                ))}
-              </View>
-            )}
-          </View>
-        </View>
-
-        {/* ── About ──────────────────────────────────────────────────────── */}
-        <View style={{ marginTop: 26 }}>
-          <GroupTitle>About</GroupTitle>
-          <View style={{ gap: 10 }}>
-            {/* Read from app.json rather than hardcoded — this row said 1.0.0 while
-                the app was on 2.0.8, because a literal here has to be remembered
-                on every release and never is. */}
-            <LilyRow
-              icon="ℹ️"
-              label="App Version"
-              value={APP_VERSION}
-              showChevron={false}
-              right={<View />}
-            />
-            <LilyRow icon="❓" label="Help & Support" onPress={() => router.push('/(support)')} />
-            <LilyRow icon="🤍" label="Safety Resources" onPress={() => router.push('/(support)')} />
-          </View>
-        </View>
-
-        <LilyGhostButton
-          label="Sign Out"
-          tone="danger"
+        <Pressable
           onPress={handleSignOut}
-          style={{ marginTop: 26 }}
-        />
-      </LilyScroll>
-    </LilyScreen>
+          accessibilityRole="button"
+          accessibilityLabel="Sign out"
+          style={({ pressed }) => ({
+            marginTop: 24,
+            backgroundColor: pressed ? Lily2.surfaceRaised : CARD_BG,
+            borderWidth: 1,
+            borderColor: 'rgba(255,255,255,0.07)',
+            borderRadius: 22,
+            padding: 16,
+            alignItems: 'center',
+          })}
+        >
+          <Text style={{ fontSize: 15, fontFamily: LilyFonts.sansSemi, color: DANGER }}>Sign out</Text>
+        </Pressable>
+        <Text
+          style={{
+            textAlign: 'center',
+            fontSize: 11.5,
+            fontFamily: LilyFonts.sans,
+            color: '#52524F',
+            paddingTop: 18,
+          }}
+        >
+          {`Lily${APP_VERSION ? ` ${APP_VERSION}` : ''} · Made to listen`}
+        </Text>
+      </ScrollView>
+    </View>
   );
 }

@@ -3,7 +3,7 @@ import { useAuth } from '@clerk/clerk-expo';
 import { Redirect } from 'expo-router';
 import { ActivityIndicator, View } from 'react-native';
 
-import { LilyColors } from '@/constants/lily';
+import { Lily2 } from '@/constants/lily';
 import { StatusBar } from 'expo-status-bar';
 
 export default function ChatRoute() {
@@ -16,10 +16,10 @@ export default function ChatRoute() {
           flex: 1,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: LilyColors.ground,
+          backgroundColor: Lily2.ground,
         }}
       >
-        <ActivityIndicator color={LilyColors.accent} />
+        <ActivityIndicator color={Lily2.accent} />
       </View>
     );
   }

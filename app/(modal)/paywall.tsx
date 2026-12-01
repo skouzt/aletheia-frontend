@@ -1,5 +1,5 @@
 import TrialOfferScreen from "@/components/TrialOfferScreen";
-import { LilyColors } from "@/constants/lily";
+import { Lily2 } from "@/constants/lily";
 import { useSubscription } from "@/hooks/useSubscription";
 import { Redirect } from "expo-router";
 import { View } from "react-native";
@@ -18,7 +18,7 @@ export default function Paywall() {
 
   // Deciding before the plan is known would flash the wrong screen either way.
   if (loading) {
-    return <View style={{ flex: 1, backgroundColor: LilyColors.ground }} />;
+    return <View style={{ flex: 1, backgroundColor: Lily2.ground }} />;
   }
 
   if (everSubscribed) {

@@ -1,4 +1,4 @@
-import { LilyColors, LilyFonts } from '@/constants/lily';
+import { Lily2, LilyFonts } from '@/constants/lily';
 import { checkSubscriptionWithRetry } from '@/hooks/subscriptionActivation';
 import { useSubscription } from '@/hooks/useSubscription';
 import { useAuth } from '@clerk/clerk-expo';
@@ -69,7 +69,7 @@ export default function PaymentResultScreen() {
     <View
       style={{
         flex: 1,
-        backgroundColor: LilyColors.ground,
+        backgroundColor: Lily2.ground,
         alignItems: 'center',
         justifyContent: 'center',
         paddingHorizontal: 32,
@@ -88,7 +88,7 @@ export default function PaymentResultScreen() {
           marginBottom: 36,
         }}
       >
-        <ActivityIndicator size="large" color={LilyColors.accent} />
+        <ActivityIndicator size="large" color={Lily2.accent} />
       </View>
 
       <Text
@@ -97,7 +97,7 @@ export default function PaymentResultScreen() {
           fontSize: 28,
           lineHeight: 34,
           textAlign: 'center',
-          color: LilyColors.textPrimary,
+          color: Lily2.text,
         }}
       >
         Confirming your subscription
@@ -110,7 +110,7 @@ export default function PaymentResultScreen() {
           fontSize: 14,
           lineHeight: 23,
           fontFamily: LilyFonts.sans,
-          color: LilyColors.textMuted,
+          color: Lily2.textMuted,
         }}
       >
         We&apos;re syncing your payment now. You&apos;ll be back with Lily as soon as everything is

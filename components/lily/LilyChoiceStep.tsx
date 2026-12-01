@@ -1,12 +1,13 @@
-import { LilyColors, LilyFonts } from '@/constants/lily';
+import { Rise } from '@/components/entry/parts';
+import { Lily2, LilyFonts } from '@/constants/lily';
 import * as Haptics from 'expo-haptics';
 import React from 'react';
-import { ActivityIndicator, TouchableOpacity, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 /**
  * Shared onboarding step: progress dots, a serif question, a list of choices,
- * and a mint continue button. Used by every single- and multi-select step so the
+ * and an off-white continue pill. Used by every single- and multi-select step so the
  * screens stay identical apart from their copy.
  */
 export function LilyChoiceStep({
@@ -52,28 +53,21 @@ export function LilyChoiceStep({
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: LilyColors.ground }}>
-      {/* Progress */}
-      <View style={{ paddingTop: 24, flexDirection: 'row', justifyContent: 'center', gap: 10 }}>
-        {Array.from({ length: totalSteps }).map((_, i) => {
-          const active = i === step - 1;
-          const done = i < step - 1;
-          return (
-            <View
-              key={i}
-              style={{
-                width: active ? 10 : 8,
-                height: active ? 10 : 8,
-                borderRadius: 9999,
-                backgroundColor: active
-                  ? LilyColors.accent
-                  : done
-                    ? 'rgba(63,191,127,0.35)'
-                    : 'rgba(255,255,255,0.14)',
-              }}
-            />
-          );
-        })}
+    <SafeAreaView style={{ flex: 1, backgroundColor: Lily2.ground }}>
+      {/* Progress — thin hairline bar */}
+      <View
+        accessibilityRole="progressbar"
+        accessibilityLabel={`Step ${step} of ${totalSteps}`}
+        style={{ marginTop: 20, marginHorizontal: 22, height: 2, borderRadius: 1, backgroundColor: Lily2.hairline }}
+      >
+        <View
+          style={{
+            width: `${(step / totalSteps) * 100}%`,
+            height: 2,
+            borderRadius: 1,
+            backgroundColor: Lily2.text,
+          }}
+        />
       </View>
 
       <ScrollView
@@ -81,52 +75,55 @@ export function LilyChoiceStep({
         contentContainerStyle={{
           flexGrow: 1,
           justifyContent: 'center',
-          paddingHorizontal: 22,
+          paddingHorizontal: 24,
           paddingTop: 28,
-          paddingBottom: 40,
+          paddingBottom: 32,
         }}
       >
-        <Text
-          style={{
-            fontFamily: LilyFonts.serif,
-            fontSize: 28,
-            lineHeight: 34,
-            textAlign: 'center',
-            color: LilyColors.textPrimary,
-            marginBottom: 26,
-          }}
-        >
-          {question}
-        </Text>
+        <Rise>
+          <Text
+            style={{
+              fontFamily: LilyFonts.serif,
+              fontSize: 34,
+              lineHeight: 38,
+              letterSpacing: -0.3,
+              color: Lily2.text,
+              marginBottom: 26,
+            }}
+          >
+            {question}
+          </Text>
+        </Rise>
 
         <View style={{ gap: 10 }}>
           {options.map((option) => {
             const on = isSelected(option);
             return (
-              <TouchableOpacity
+              <Pressable
                 key={option}
                 onPress={() => handleSelect(option)}
-                style={{
+                accessibilityRole={multi ? 'checkbox' : 'radio'}
+                accessibilityState={multi ? { checked: on } : { selected: on }}
+                style={({ pressed }) => ({
+                  minHeight: 56,
                   flexDirection: 'row',
                   alignItems: 'center',
                   gap: 16,
-                  paddingVertical: 16,
-                  paddingHorizontal: 16,
+                  paddingVertical: 14,
+                  paddingHorizontal: 18,
                   borderRadius: 18,
-                  borderWidth: 1.5,
-                  borderColor: on ? LilyColors.accent : LilyColors.hairline,
-                  backgroundColor: on
-                    ? 'rgba(63,191,127,0.10)'
-                    : LilyColors.surface,
-                }}
+                  borderWidth: 1,
+                  borderColor: on ? Lily2.text : Lily2.hairline,
+                  backgroundColor: pressed ? Lily2.surfaceRaised : Lily2.surface,
+                })}
               >
                 <Text
                   style={{
                     flex: 1,
                     fontSize: 15,
                     lineHeight: 22,
-                    fontFamily: LilyFonts.sans,
-                    color: on ? LilyColors.textPrimary : LilyColors.textBody,
+                    fontFamily: on ? LilyFonts.sansMedium : LilyFonts.sans,
+                    color: on ? Lily2.text : Lily2.textSecondary,
                   }}
                 >
                   {option}
@@ -137,73 +134,50 @@ export function LilyChoiceStep({
                     width: 20,
                     height: 20,
                     borderRadius: multi ? 6 : 10,
-                    borderWidth: 2,
-                    borderColor: on ? LilyColors.accent : 'rgba(255,255,255,0.22)',
-                    backgroundColor: on ? LilyColors.accent : 'transparent',
-                    alignItems: 'center',
-                    justifyContent: 'center',
+                    borderWidth: 1.5,
+                    borderColor: on ? Lily2.text : 'rgba(255,255,255,0.22)',
+                    backgroundColor: on ? Lily2.text : 'transparent',
                   }}
-                >
-                  {on && (
-                    <View
-                      style={{
-                        width: multi ? 8 : 9,
-                        height: multi ? 8 : 9,
-                        borderRadius: multi ? 2 : 4.5,
-                        backgroundColor: LilyColors.ground,
-                      }}
-                    />
-                  )}
-                </View>
-              </TouchableOpacity>
+                />
+              </Pressable>
             );
           })}
         </View>
       </ScrollView>
 
       {/* Footer */}
-      <View
-        style={{
-          paddingHorizontal: 22,
-          paddingTop: 18,
-          paddingBottom: 30,
-          backgroundColor: LilyColors.ground,
-          borderTopWidth: 1,
-          borderTopColor: LilyColors.hairline,
-        }}
-      >
-        <TouchableOpacity
+      <View style={{ paddingHorizontal: 24, paddingTop: 12, paddingBottom: 24 }}>
+        <Pressable
           onPress={handleNext}
           disabled={!canContinue || busy}
-          style={{
+          accessibilityRole="button"
+          accessibilityLabel={nextLabel}
+          accessibilityState={{ disabled: !canContinue || busy }}
+          style={({ pressed }) => ({
             height: 54,
             borderRadius: 100,
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor:
-              !canContinue || busy
-                ? 'rgba(63,191,127,0.3)'
-                : LilyColors.accent,
-          }}
+            backgroundColor: pressed ? Lily2.ctaPressed : Lily2.cta,
+            opacity: !canContinue ? 0.3 : 1,
+          })}
         >
           {busy ? (
-            <ActivityIndicator color={LilyColors.ground} />
+            <ActivityIndicator color={Lily2.ctaText} />
           ) : (
-            <Text
-              style={{ fontSize: 16, fontFamily: LilyFonts.sansSemi, color: LilyColors.ground }}
-            >
+            <Text style={{ fontSize: 15, fontFamily: LilyFonts.sansSemi, color: Lily2.ctaText }}>
               {nextLabel}
             </Text>
           )}
-        </TouchableOpacity>
+        </Pressable>
 
         {!!footnote && (
           <Text
             style={{
               textAlign: 'center',
-              fontSize: 11.5,
+              fontSize: 12,
               fontFamily: LilyFonts.sans,
-              color: LilyColors.textFaint,
+              color: Lily2.textFaint,
               marginTop: 12,
             }}
           >

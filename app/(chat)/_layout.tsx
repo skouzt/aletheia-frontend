@@ -1,4 +1,4 @@
-import { LilyColors } from '@/constants/lily';
+import { Lily2 } from '@/constants/lily';
 import { Stack } from 'expo-router';
 
 // No guard here: the root navigator wraps this group in Stack.Protected, so an
@@ -8,7 +8,7 @@ export default function ChatLayout() {
     <Stack
       screenOptions={{
         headerShown: false,
-        contentStyle: { backgroundColor: LilyColors.ground },
+        contentStyle: { backgroundColor: Lily2.ground },
       }}
     />
   );

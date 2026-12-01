@@ -1,4 +1,4 @@
-import { LilyColors } from '@/constants/lily';
+import { Lily2 } from '@/constants/lily';
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -20,11 +20,11 @@ export function LilyChrome({
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <View style={{ flex: 1, backgroundColor: LilyColors.ground }}>
+    <View style={{ flex: 1, backgroundColor: Lily2.ground }}>
       {children}
 
       {/* Last child so it paints above screen content on Android. */}
-      <LilyMenuButton onPress={() => setMenuOpen(true)} top={Math.max(insets.top, 20) + 14} />
+      <LilyMenuButton onPress={() => setMenuOpen(true)} top={Math.max(insets.top, 16) + 12} />
 
       <LilyMenu visible={menuOpen} onClose={() => setMenuOpen(false)} activeTab={activeTab} />
     </View>

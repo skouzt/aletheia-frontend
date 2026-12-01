@@ -1,4 +1,4 @@
-import { LilyColors, LilyFonts } from '@/constants/lily';
+import { Lily2, LilyFonts } from '@/constants/lily';
 import { useSubscription } from '@/hooks/useSubscription';
 import { Href, useRouter } from 'expo-router';
 import React, { useEffect } from 'react';
@@ -6,7 +6,7 @@ import { BlurView } from 'expo-blur';
 import {
   Dimensions,
   Modal,
-  TouchableOpacity,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -15,35 +15,32 @@ import {
 import Animated, {
   Easing,
   FadeIn,
+  FadeInDown,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 export type LilyTab = 'chat' | 'days' | 'space' | 'plan';
 
+/** tint() colours from the design (lav, sky, sage, amber) at .16 alpha. */
 const NAV_ITEMS: {
   key: LilyTab;
   icon: string;
+  tile: string;
   label: string;
   sub: string;
   route: Href;
 }[] = [
-  { key: 'chat', icon: '🪷', label: 'Talk to Lily', sub: 'Your ongoing conversation', route: '/(chat)' },
-  { key: 'days', icon: '🌱', label: 'Summaries & Insights', sub: 'A gentle look back', route: '/summary' },
-  { key: 'space', icon: '⚙️', label: 'Settings', sub: 'Account, privacy, notifications', route: '/setting' },
-  { key: 'plan', icon: '🌷', label: 'Lily Unlimited', sub: 'Start your 3-day free trial', route: '/paywall' },
+  { key: 'chat', icon: '💬', tile: 'rgba(172,166,224,0.16)', label: 'Talk to Lily', sub: 'Your ongoing conversation', route: '/(chat)' },
+  { key: 'days', icon: '🌱', tile: 'rgba(143,184,216,0.16)', label: 'Summaries & Insights', sub: 'A gentle look back', route: '/summary' },
+  { key: 'space', icon: '⚙️', tile: 'rgba(143,191,159,0.16)', label: 'Settings', sub: 'Privacy, memory, notifications', route: '/setting' },
+  { key: 'plan', icon: '✦', tile: 'rgba(227,188,126,0.16)', label: 'Lily Unlimited', sub: 'Plans and free trial', route: '/paywall' },
 ];
 
-function CloseIcon({ color = LilyColors.textMuted }: { color?: string }) {
-  return (
-    <Svg width={13} height={13} viewBox="0 0 14 14" fill="none">
-      <Path d="M1 1l12 12M13 1L1 13" stroke={color} strokeWidth={1.6} strokeLinecap="round" />
-    </Svg>
-  );
-}
+const EASE = Easing.bezier(0.22, 0.9, 0.3, 1);
 
 /**
  * The menu button. Absolutely positioned top-left, sits above screen content.
@@ -51,109 +48,144 @@ function CloseIcon({ color = LilyColors.textMuted }: { color?: string }) {
  */
 export function LilyMenuButton({ onPress, top = 54 }: { onPress: () => void; top?: number }) {
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={onPress}
-      hitSlop={10}
-      style={{
+      accessibilityRole="button"
+      accessibilityLabel="Open menu"
+      hitSlop={4}
+      style={({ pressed }) => ({
         position: 'absolute',
         top,
-        left: 16,
+        left: 14,
         zIndex: 8,
-        width: 34,
-        height: 34,
-        borderRadius: 17,
-        backgroundColor: LilyColors.surfaceButtonRaised,
-        borderWidth: 1,
-        borderColor: LilyColors.hairlineFaint,
+        width: 40,
+        height: 40,
+        borderRadius: 20,
+        backgroundColor: Lily2.surfaceButton,
         alignItems: 'center',
         justifyContent: 'center',
         gap: 5,
+        transform: [{ scale: pressed ? 0.92 : 1 }],
         // Android needs elevation, not just zIndex, to paint above siblings.
         elevation: 12,
-      }}
+      })}
     >
-      <View style={{ width: 13, height: 1.5, borderRadius: 2, backgroundColor: LilyColors.icon }} />
-      <View style={{ width: 13, height: 1.5, borderRadius: 2, backgroundColor: LilyColors.icon }} />
-    </TouchableOpacity>
+      <View style={{ width: 15, height: 1.6, borderRadius: 2, backgroundColor: Lily2.text }} />
+      <View style={{ width: 15, height: 1.6, borderRadius: 2, backgroundColor: Lily2.text }} />
+    </Pressable>
   );
 }
 
 function NavRow({
   item,
   active,
+  index,
   onPress,
 }: {
   item: (typeof NAV_ITEMS)[number];
   active: boolean;
+  index: number;
   onPress: () => void;
 }) {
   return (
-    <TouchableOpacity
-      onPress={onPress}
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 12,
-        paddingVertical: 13,
-        paddingHorizontal: 14,
-        borderRadius: 20,
-        backgroundColor: active
-          ? LilyColors.accentWash
-          : 'transparent',
-      }}
-    >
-      <Text style={{ fontSize: 17, width: 22, textAlign: 'center', opacity: active ? 1 : 0.75 }}>
-        {item.icon}
-      </Text>
-      <View style={{ flex: 1 }}>
-        <Text
+    <Animated.View entering={FadeInDown.duration(400).delay(index * 50).easing(EASE)}>
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={item.label}
+        style={({ pressed }) => ({
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 14,
+          paddingVertical: 13,
+          paddingHorizontal: 14,
+          borderRadius: 18,
+          backgroundColor: active
+            ? 'rgba(255,255,255,0.06)'
+            : pressed
+              ? 'rgba(255,255,255,0.05)'
+              : 'transparent',
+          transform: [{ scale: pressed ? 0.985 : 1 }],
+        })}
+      >
+        <View
           style={{
-            fontSize: 15,
-            fontFamily: active ? LilyFonts.sansSemi : LilyFonts.sansMedium,
-            color: active ? LilyColors.textPrimary : LilyColors.textBody,
+            width: 38,
+            height: 38,
+            borderRadius: 12,
+            backgroundColor: item.tile,
+            alignItems: 'center',
+            justifyContent: 'center',
           }}
         >
-          {item.label}
-        </Text>
-        <Text
-          style={{
-            fontSize: 11.5,
-            fontFamily: LilyFonts.sans,
-            color: active ? LilyColors.textMuted : LilyColors.textFaint,
-            marginTop: 2,
-          }}
-        >
-          {item.sub}
-        </Text>
-      </View>
-      {active && (
-        <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: LilyColors.accentDeep }} />
-      )}
-    </TouchableOpacity>
+          <Text style={{ fontSize: 17 }}>{item.icon}</Text>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontSize: 15.5, fontFamily: LilyFonts.sansSemi, color: Lily2.text }}>
+            {item.label}
+          </Text>
+          <Text style={{ fontSize: 12, fontFamily: LilyFonts.sans, color: Lily2.textFaint, marginTop: 2 }}>
+            {item.sub}
+          </Text>
+        </View>
+        {active && (
+          <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: Lily2.accent }} />
+        )}
+      </Pressable>
+    </Animated.View>
   );
 }
 
-function QuietRow({ icon, label, onPress }: { icon: string; label: string; onPress: () => void }) {
+function QuietRow({ icon, label, onPress }: { icon: React.ReactNode; label: string; onPress: () => void }) {
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={onPress}
-      style={{
+      accessibilityRole="button"
+      style={({ pressed }) => ({
         flexDirection: 'row',
         alignItems: 'center',
-        gap: 12,
-        paddingVertical: 11,
+        gap: 14,
+        minHeight: 48,
+        paddingVertical: 12,
         paddingHorizontal: 14,
-        borderRadius: 18,
-        backgroundColor: 'transparent',
-      }}
+        borderRadius: 16,
+        backgroundColor: pressed ? 'rgba(255,255,255,0.05)' : 'transparent',
+      })}
     >
-      <Text style={{ fontSize: 15, width: 22, textAlign: 'center', opacity: 0.75 }}>{icon}</Text>
-      <Text style={{ fontSize: 14, fontFamily: LilyFonts.sans, color: LilyColors.textBody }}>
-        {label}
-      </Text>
-    </TouchableOpacity>
+      {icon}
+      <Text style={{ fontSize: 15, fontFamily: LilyFonts.sans, color: Lily2.textChip }}>{label}</Text>
+    </Pressable>
   );
 }
+
+const iconProps = {
+  width: 18,
+  height: 18,
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: Lily2.textSecondary,
+  strokeWidth: 1.6,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+} as const;
+
+const PencilIcon = () => (
+  <Svg {...iconProps}>
+    <Path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
+  </Svg>
+);
+const PersonalIcon = () => (
+  <Svg {...iconProps}>
+    <Circle cx={12} cy={12} r={8.5} />
+    <Circle cx={12} cy={12} r={3} />
+  </Svg>
+);
+const LockIcon = () => (
+  <Svg {...iconProps}>
+    <Rect x={5} y={11} width={14} height={9} rx={3} />
+    <Path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3" />
+  </Svg>
+);
 
 export function LilyMenu({
   visible,
@@ -205,11 +237,16 @@ export function LilyMenu({
     <Modal transparent visible={visible} animationType="none" onRequestClose={onClose} statusBarTranslucent>
       <View style={{ flex: 1 }}>
         <Animated.View entering={FadeIn.duration(250)} style={StyleSheet.absoluteFill}>
-          <TouchableOpacity onPress={onClose} activeOpacity={1} style={{ flex: 1 }}>
+          <Pressable
+            onPress={onClose}
+            accessibilityRole="button"
+            accessibilityLabel="Close menu"
+            style={{ flex: 1 }}
+          >
             <BlurView intensity={18} tint="dark" style={{ flex: 1 }}>
-              <View style={{ flex: 1, backgroundColor: LilyColors.scrim }} />
+              <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.62)' }} />
             </BlurView>
-          </TouchableOpacity>
+          </Pressable>
         </Animated.View>
 
         <Animated.View
@@ -222,150 +259,115 @@ export function LilyMenu({
               // through; the extra height is absorbed by the list's bottom padding.
               bottom: -40,
               paddingBottom: 40,
-              maxHeight: '88%',
-              backgroundColor: LilyColors.ground,
+              maxHeight: '90%',
+              backgroundColor: Lily2.surface,
               borderTopWidth: 1,
-              borderTopColor: LilyColors.hairlineBright,
+              borderTopColor: 'rgba(255,255,255,0.08)',
               borderTopLeftRadius: 28,
               borderTopRightRadius: 28,
-              shadowColor: '#000',
-              shadowOffset: { width: 0, height: -20 },
-              shadowOpacity: 0.6,
-              shadowRadius: 50,
-              elevation: 24,
+              overflow: 'hidden',
             },
             sheetStyle,
           ]}
         >
           {/* Grabber */}
-          <View style={{ alignItems: 'center', paddingTop: 10, paddingBottom: 2 }}>
-            <View
-              style={{ width: 38, height: 4, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.16)' }}
-            />
-          </View>
-
-          {/* Header */}
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 11,
-              paddingTop: 12,
-              paddingHorizontal: 22,
-              paddingBottom: 14,
-            }}
+          <Pressable
+            onPress={onClose}
+            accessibilityRole="button"
+            accessibilityLabel="Close menu"
+            style={{ alignItems: 'center', paddingTop: 10, paddingBottom: 4, minHeight: 44 }}
           >
-            <Text style={{ flex: 1, fontFamily: LilyFonts.serif, fontSize: 24, color: LilyColors.textPrimary }}>
-              Lily
-            </Text>
-            <TouchableOpacity
-              onPress={onClose}
-              hitSlop={10}
+            <View style={{ width: 38, height: 4, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.16)' }} />
+          </Pressable>
+
+          <ScrollView bounces={false} contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 16) + 18 }}>
+            <Text
               style={{
-                width: 30,
-                height: 30,
-                borderRadius: 15,
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: 'transparent',
+                paddingTop: 4,
+                paddingHorizontal: 24,
+                paddingBottom: 12,
+                fontFamily: LilyFonts.serif,
+                fontSize: 26,
+                color: Lily2.text,
               }}
             >
-              <CloseIcon />
-            </TouchableOpacity>
-          </View>
+              Lily
+            </Text>
 
-          <ScrollView bounces={false} contentContainerStyle={{ flexGrow: 1 }}>
-            <View style={{ paddingHorizontal: 14, paddingVertical: 10, gap: 6 }}>
-              {navItems.map((item) => (
+            <View style={{ paddingHorizontal: 12, gap: 4 }}>
+              {navItems.map((item, i) => (
                 <NavRow
                   key={item.key}
                   item={item}
+                  index={i}
                   active={activeTab === item.key}
                   onPress={() => go(item.route)}
                 />
               ))}
             </View>
 
-            <View
-              style={{
-                height: 1,
-                backgroundColor: 'rgba(255,255,255,0.1)',
-                marginVertical: 10,
-                marginHorizontal: 22,
-              }}
-            />
+            <View style={{ height: 1, backgroundColor: 'rgba(255,255,255,0.07)', marginVertical: 12, marginHorizontal: 24 }} />
 
-            <View style={{ paddingHorizontal: 14, paddingVertical: 4 }}>
+            <View style={{ paddingHorizontal: 12 }}>
               <QuietRow
-                icon="✏️"
+                icon={<PencilIcon />}
                 label="Start a new conversation"
                 onPress={() => {
                   onClose();
                   onNewConversation?.();
                 }}
               />
-              <QuietRow icon="🔒" label="Privacy & memory" onPress={() => go('/(privacy)')} />
-              <QuietRow icon="🌸" label="How Lily talks to me" onPress={() => go('/(personalization)')} />
+              <QuietRow icon={<LockIcon />} label="Privacy & memory" onPress={() => go('/(privacy)')} />
+              <QuietRow icon={<PersonalIcon />} label="Personalization" onPress={() => go('/(personalization)')} />
             </View>
-
-            <View style={{ flex: 1, minHeight: 14 }} />
 
             {/* Crisis card — deliberately quiet, never alarming */}
             <View
               style={{
-                margin: 14,
-                paddingVertical: 15,
-                paddingHorizontal: 16,
-                backgroundColor: LilyColors.surfaceCard,
+                marginTop: 14,
+                marginBottom: 4,
+                marginHorizontal: 16,
+                paddingVertical: 16,
+                paddingHorizontal: 18,
+                backgroundColor: Lily2.surfaceRaised,
                 borderWidth: 1,
-                borderColor: 'rgba(63,191,127,0.18)',
+                borderColor: 'rgba(255,255,255,0.07)',
                 borderRadius: 22,
               }}
             >
-              <Text style={{ fontFamily: LilyFonts.serif, fontSize: 16, color: '#D3EADF' }}>
+              <Text style={{ fontFamily: LilyFonts.serif, fontSize: 18, color: Lily2.text }}>
                 If things feel heavy
               </Text>
               <Text
                 style={{
-                  fontSize: 12,
-                  lineHeight: 19,
+                  fontSize: 13,
+                  lineHeight: 20,
                   fontFamily: LilyFonts.sans,
-                  color: '#9FBCAE',
+                  color: Lily2.textSecondary,
                   marginTop: 4,
                 }}
               >
-                Lily isn&apos;t a crisis service — reach a person any time.
+                Lily isn&apos;t a crisis service — you can reach a person any time.
               </Text>
-              <TouchableOpacity
+              <Pressable
                 onPress={() => go('/(support)')}
-                style={{
-                  marginTop: 10,
+                accessibilityRole="button"
+                style={({ pressed }) => ({
+                  marginTop: 12,
                   alignSelf: 'flex-start',
-                  backgroundColor: LilyColors.accent,
+                  height: 44,
+                  justifyContent: 'center',
+                  paddingHorizontal: 16,
                   borderRadius: 100,
-                  paddingVertical: 7,
-                  paddingHorizontal: 14,
-                }}
+                  backgroundColor: Lily2.cta,
+                  transform: [{ scale: pressed ? 0.96 : 1 }],
+                })}
               >
-                <Text
-                  style={{ fontSize: 12.5, fontFamily: LilyFonts.sansMedium, color: LilyColors.ground }}
-                >
+                <Text style={{ fontSize: 13, fontFamily: LilyFonts.sansSemi, color: Lily2.ctaText }}>
                   Support resources
                 </Text>
-              </TouchableOpacity>
+              </Pressable>
             </View>
-
-            <Text
-              style={{
-                textAlign: 'center',
-                fontSize: 11,
-                fontFamily: LilyFonts.sans,
-                color: LilyColors.textFaint,
-                paddingBottom: Math.max(insets.bottom, 16),
-              }}
-            >
-              Everything here is yours.
-            </Text>
           </ScrollView>
         </Animated.View>
       </View>

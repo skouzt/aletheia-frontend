@@ -1,6 +1,5 @@
 import { LEVEL_COUNT, type Dictation } from '@/hooks/useDictation';
-import { LilyColors, LilyFonts, LilyGradients } from '@/constants/lily';
-import { LinearGradient } from 'expo-linear-gradient';
+import { Lily2, LilyFonts } from '@/constants/lily';
 import React from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import Animated, {
@@ -22,7 +21,7 @@ function CloseIcon() {
     <Svg width={14} height={14} viewBox="0 0 14 14" fill="none">
       <Path
         d="M1 1l12 12M13 1L1 13"
-        stroke={LilyColors.textNeutral}
+        stroke={Lily2.text}
         strokeWidth={1.8}
         strokeLinecap="round"
       />
@@ -35,7 +34,7 @@ function CheckIcon() {
     <Svg width={16} height={13} viewBox="0 0 16 13" fill="none">
       <Path
         d="M1.5 6.8l4.4 4.4L14.5 1.6"
-        stroke="#0A1A12"
+        stroke={Lily2.ctaText}
         strokeWidth={2.2}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -70,7 +69,7 @@ function WaveBar({ levels, index }: { levels: Dictation['levels']; index: number
           width: BAR_WIDTH,
           marginHorizontal: BAR_GAP / 2,
           borderRadius: BAR_WIDTH,
-          backgroundColor: LilyColors.textNeutral,
+          backgroundColor: Lily2.text,
         },
         style,
       ]}
@@ -95,7 +94,7 @@ export function DictationBar({ dictation }: { dictation: Dictation }) {
           fontFamily: LilyFonts.serif,
           fontStyle: 'italic',
           fontSize: 15,
-          color: LilyColors.textMuted,
+          color: Lily2.textMuted,
           paddingHorizontal: 14,
           paddingBottom: 14,
         }}
@@ -111,22 +110,24 @@ export function DictationBar({ dictation }: { dictation: Dictation }) {
           paddingVertical: 10,
           paddingHorizontal: 10,
           borderRadius: 30,
-          backgroundColor: LilyColors.surfaceComposer,
+          backgroundColor: Lily2.surfaceRaised,
           borderWidth: 1,
-          borderColor: LilyColors.hairlineDim,
+          borderColor: 'rgba(255,255,255,0.09)',
         }}
       >
         <TouchableOpacity
           onPress={dictation.cancel}
           disabled={transcribing}
           hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Discard recording"
           style={{
             width: 40,
             height: 40,
             borderRadius: 20,
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: LilyColors.surface,
+            backgroundColor: Lily2.surfaceButton,
             opacity: transcribing ? 0.4 : 1,
           }}
         >
@@ -152,22 +153,22 @@ export function DictationBar({ dictation }: { dictation: Dictation }) {
           onPress={dictation.finish}
           disabled={transcribing}
           hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Use recording"
           activeOpacity={0.85}
         >
-          <LinearGradient
-            colors={LilyGradients.send}
-            start={{ x: 0.1, y: 0 }}
-            end={{ x: 0.9, y: 1 }}
+          <View
             style={{
               width: 40,
               height: 40,
               borderRadius: 20,
               alignItems: 'center',
               justifyContent: 'center',
+              backgroundColor: Lily2.cta,
             }}
           >
-            {transcribing ? <ActivityIndicator size="small" color="#0A1A12" /> : <CheckIcon />}
-          </LinearGradient>
+            {transcribing ? <ActivityIndicator size="small" color={Lily2.ctaText} /> : <CheckIcon />}
+          </View>
         </TouchableOpacity>
       </View>
     </Animated.View>

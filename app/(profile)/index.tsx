@@ -1,5 +1,5 @@
 import { CloseX } from '@/components/lily/ui';
-import { LilyColors, LilyFonts } from '@/constants/lily';
+import { Lily2, LilyFonts } from '@/constants/lily';
 import { useAuth } from '@clerk/clerk-expo';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
@@ -40,7 +40,7 @@ function FieldLabel({ children, style }: { children: React.ReactNode; style?: ob
           letterSpacing: 0.5,
           textTransform: 'uppercase',
           fontFamily: LilyFonts.sansSemi,
-          color: LilyColors.textMuted,
+          color: Lily2.textMuted,
           marginBottom: 10,
         },
         style as never,
@@ -211,7 +211,7 @@ export default function Profile() {
   }
 
   return (
-    <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: LilyColors.scrim }}>
+    <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: Lily2.scrim }}>
       {isVisible && (
         <Animated.View
           entering={SlideInDown.duration(400).easing(Easing.out(Easing.ease))}
@@ -219,11 +219,11 @@ export default function Profile() {
           style={{
             height: '92%',
             overflow: 'hidden',
-            backgroundColor: LilyColors.ground,
+            backgroundColor: Lily2.ground,
             borderTopLeftRadius: 28,
             borderTopRightRadius: 28,
             borderTopWidth: 1,
-            borderTopColor: LilyColors.hairlineBright,
+            borderTopColor: Lily2.hairlineStrong,
           }}
         >
           {/* Grabber */}
@@ -249,7 +249,7 @@ export default function Profile() {
                 flex: 1,
                 fontFamily: LilyFonts.serif,
                 fontSize: 30,
-                color: LilyColors.textPrimary,
+                color: Lily2.text,
               }}
             >
               Your Profile
@@ -264,7 +264,7 @@ export default function Profile() {
                 borderRadius: 17,
                 alignItems: 'center',
                 justifyContent: 'center',
-                backgroundColor: LilyColors.ghostFill,
+                backgroundColor: Lily2.surfaceButton,
               }}
             >
               <CloseX />
@@ -273,7 +273,7 @@ export default function Profile() {
 
           {loading ? (
             <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-              <ActivityIndicator color={LilyColors.accent} />
+              <ActivityIndicator color={Lily2.accent} />
             </View>
           ) : (
             <ScrollView
@@ -286,17 +286,17 @@ export default function Profile() {
                 value={name}
                 onChangeText={setName}
                 placeholder="What should Lily call you?"
-                placeholderTextColor={LilyColors.textFaint}
+                placeholderTextColor={Lily2.textFaint}
                 style={{
                   height: 52,
                   borderRadius: 16,
                   paddingHorizontal: 16,
                   fontSize: 15,
                   fontFamily: LilyFonts.sans,
-                  color: LilyColors.textPrimary,
-                  backgroundColor: LilyColors.surface,
+                  color: Lily2.text,
+                  backgroundColor: Lily2.surface,
                   borderWidth: 1,
-                  borderColor: LilyColors.hairline,
+                  borderColor: Lily2.hairline,
                 }}
               />
 
@@ -316,16 +316,16 @@ export default function Profile() {
                         paddingHorizontal: 16,
                         paddingVertical: 10,
                         borderRadius: 100,
-                        backgroundColor: on ? LilyColors.accentWash : LilyColors.surface,
+                        backgroundColor: on ? 'rgba(63,191,127,0.10)' : Lily2.surface,
                         borderWidth: 1,
-                        borderColor: on ? LilyColors.accent : LilyColors.hairline,
+                        borderColor: on ? Lily2.accent : Lily2.hairline,
                       }}
                     >
                       <Text
                         style={{
                           fontSize: 13.5,
                           fontFamily: on ? LilyFonts.sansSemi : LilyFonts.sans,
-                          color: on ? LilyColors.textPrimary : LilyColors.textBody,
+                          color: on ? Lily2.text : Lily2.textChip,
                         }}
                       >
                         {age}
@@ -350,16 +350,16 @@ export default function Profile() {
                         borderRadius: 16,
                         alignItems: 'center',
                         justifyContent: 'center',
-                        backgroundColor: on ? LilyColors.accentWash : LilyColors.surface,
+                        backgroundColor: on ? 'rgba(63,191,127,0.10)' : Lily2.surface,
                         borderWidth: 1,
-                        borderColor: on ? LilyColors.accent : LilyColors.hairline,
+                        borderColor: on ? Lily2.accent : Lily2.hairline,
                       }}
                     >
                       <Text
                         style={{
                           fontSize: 14,
                           fontFamily: on ? LilyFonts.sansSemi : LilyFonts.sans,
-                          color: on ? LilyColors.textPrimary : LilyColors.textBody,
+                          color: on ? Lily2.text : Lily2.textChip,
                         }}
                       >
                         {gender}
@@ -377,9 +377,9 @@ export default function Profile() {
               paddingHorizontal: 22,
               paddingTop: 14,
               paddingBottom: Math.max(insets.bottom, 16) + 8,
-              backgroundColor: LilyColors.ground,
+              backgroundColor: Lily2.ground,
               borderTopWidth: 1,
-              borderTopColor: LilyColors.hairline,
+              borderTopColor: Lily2.hairline,
             }}
           >
             <TouchableOpacity
@@ -390,14 +390,14 @@ export default function Profile() {
                 borderRadius: 100,
                 alignItems: 'center',
                 justifyContent: 'center',
-                backgroundColor: saving || loading ? 'rgba(63,191,127,0.3)' : LilyColors.accent,
+                backgroundColor: saving || loading ? 'rgba(241,240,234,0.35)' : Lily2.cta,
               }}
             >
               {saving ? (
-                <ActivityIndicator color={LilyColors.ground} />
+                <ActivityIndicator color={Lily2.ctaText} />
               ) : (
                 <Text
-                  style={{ fontSize: 16, fontFamily: LilyFonts.sansSemi, color: LilyColors.ground }}
+                  style={{ fontSize: 16, fontFamily: LilyFonts.sansSemi, color: Lily2.ctaText }}
                 >
                   Save Changes
                 </Text>

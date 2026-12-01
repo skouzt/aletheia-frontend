@@ -1,5 +1,5 @@
 import { CloseX } from '@/components/lily/ui';
-import { LilyColors, LilyFonts } from '@/constants/lily';
+import { Lily2, LilyFonts } from '@/constants/lily';
 import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -19,14 +19,14 @@ function Section({
 }) {
   const bullets = list?.map((item) => (
     <View key={item} style={{ flexDirection: 'row', marginTop: 6, paddingLeft: 2 }}>
-      <Text style={{ color: LilyColors.accent, marginRight: 8, fontSize: 14 }}>•</Text>
+      <Text style={{ color: Lily2.textFaint, marginRight: 8, fontSize: 14 }}>•</Text>
       <Text
         style={{
           flex: 1,
           fontSize: 14,
           lineHeight: 23,
           fontFamily: LilyFonts.sans,
-          color: LilyColors.textBody,
+          color: Lily2.textChip,
         }}
       >
         {item}
@@ -37,11 +37,11 @@ function Section({
   return (
     <View style={{ marginBottom: 30 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 }}>
-        <Text style={{ fontFamily: LilyFonts.sansBold, fontSize: 13, color: LilyColors.accent }}>
+        <Text style={{ fontFamily: LilyFonts.sansBold, fontSize: 13, color: Lily2.textFaint }}>
           {index}
         </Text>
         <Text
-          style={{ fontFamily: LilyFonts.sansSemi, fontSize: 16, color: LilyColors.textPrimary }}
+          style={{ fontFamily: LilyFonts.sansSemi, fontSize: 16, color: Lily2.text }}
         >
           {title}
         </Text>
@@ -53,12 +53,12 @@ function Section({
             fontSize: 14,
             lineHeight: 23,
             fontFamily: LilyFonts.sans,
-            color: LilyColors.textBody,
+            color: Lily2.textChip,
           }}
         >
           {body[0]}
           <Text
-            style={{ color: LilyColors.accent, textDecorationLine: 'underline' }}
+            style={{ color: Lily2.accent, textDecorationLine: 'underline' }}
             onPress={() => Linking.openURL('mailto:skouzt3@gmail.com')}
           >
             {body[1]}
@@ -71,7 +71,7 @@ function Section({
             fontSize: 14,
             lineHeight: 23,
             fontFamily: LilyFonts.sans,
-            color: LilyColors.textBody,
+            color: Lily2.textChip,
           }}
         >
           {body}
@@ -93,7 +93,7 @@ export default function PrivacyPolicyScreen() {
   };
 
   return (
-    <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: LilyColors.scrim }}>
+    <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: Lily2.scrim }}>
       {isVisible && (
         <Animated.View
           entering={SlideInDown.duration(400).easing(Easing.out(Easing.ease))}
@@ -101,11 +101,11 @@ export default function PrivacyPolicyScreen() {
           style={{
             height: '92%',
             overflow: 'hidden',
-            backgroundColor: LilyColors.ground,
+            backgroundColor: Lily2.ground,
             borderTopLeftRadius: 28,
             borderTopRightRadius: 28,
             borderTopWidth: 1,
-            borderTopColor: LilyColors.hairlineBright,
+            borderTopColor: Lily2.hairlineStrong,
           }}
         >
           <View style={{ alignItems: 'center', paddingTop: 10, paddingBottom: 4 }}>
@@ -128,7 +128,7 @@ export default function PrivacyPolicyScreen() {
                   flex: 1,
                   fontFamily: LilyFonts.serif,
                   fontSize: 30,
-                  color: LilyColors.textPrimary,
+                  color: Lily2.text,
                 }}
               >
                 Privacy Policy
@@ -143,7 +143,7 @@ export default function PrivacyPolicyScreen() {
                   borderRadius: 17,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  backgroundColor: LilyColors.ghostFill,
+                  backgroundColor: Lily2.surfaceButton,
                 }}
               >
                 <CloseX />
@@ -157,7 +157,7 @@ export default function PrivacyPolicyScreen() {
                 fontSize: 13,
                 lineHeight: 21,
                 fontFamily: LilyFonts.sans,
-                color: LilyColors.textMuted,
+                color: Lily2.textMuted,
               }}
             >
               Your privacy matters. Here&apos;s how we collect, use, and protect your information.
@@ -206,13 +206,13 @@ export default function PrivacyPolicyScreen() {
                 marginBottom: 30,
                 borderRadius: 24,
                 padding: 18,
-                backgroundColor: LilyColors.surface,
+                backgroundColor: Lily2.surface,
                 borderWidth: 1,
                 borderColor: 'rgba(63,191,127,0.18)',
               }}
             >
               <Text
-                style={{ fontFamily: LilyFonts.serif, fontSize: 18, color: LilyColors.accent, marginBottom: 10 }}
+                style={{ fontFamily: LilyFonts.serif, fontSize: 18, color: Lily2.text, marginBottom: 10 }}
               >
                 AI &amp; Conversations
               </Text>
@@ -221,7 +221,7 @@ export default function PrivacyPolicyScreen() {
                   fontSize: 14,
                   lineHeight: 23,
                   fontFamily: LilyFonts.sans,
-                  color: LilyColors.textBody,
+                  color: Lily2.textChip,
                   marginBottom: 10,
                 }}
               >
@@ -234,7 +234,7 @@ export default function PrivacyPolicyScreen() {
                   fontSize: 14,
                   lineHeight: 23,
                   fontFamily: LilyFonts.sans,
-                  color: LilyColors.textBody,
+                  color: Lily2.textChip,
                   marginBottom: 10,
                 }}
               >
@@ -246,7 +246,7 @@ export default function PrivacyPolicyScreen() {
                   fontSize: 14,
                   lineHeight: 23,
                   fontFamily: LilyFonts.sans,
-                  color: LilyColors.textSoft,
+                  color: Lily2.textSecondary,
                 }}
               >
                 Important: The AI is not a licensed healthcare professional and cannot provide
@@ -320,9 +320,9 @@ export default function PrivacyPolicyScreen() {
                 marginBottom: 20,
                 padding: 16,
                 borderRadius: 18,
-                backgroundColor: LilyColors.surface,
+                backgroundColor: Lily2.surface,
                 borderWidth: 1,
-                borderColor: LilyColors.hairline,
+                borderColor: Lily2.hairline,
               }}
             >
               <Text
@@ -331,7 +331,7 @@ export default function PrivacyPolicyScreen() {
                   lineHeight: 21,
                   fontStyle: 'italic',
                   fontFamily: LilyFonts.sans,
-                  color: LilyColors.textFaint,
+                  color: Lily2.textFaint,
                 }}
               >
                 Disclaimer: This app provides wellness support and is not a substitute for

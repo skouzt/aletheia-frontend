@@ -1,5 +1,5 @@
 import { LilyChoiceStep } from '@/components/lily/LilyChoiceStep';
-import { LilyColors, LilyFonts } from '@/constants/lily';
+import { Lily2, LilyFonts } from '@/constants/lily';
 import { classifyFailure, trackOnboardingCompleted, trackOnboardingFailed } from '@/services/analytics';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
@@ -56,7 +56,7 @@ export default function SafetyCheck() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: LilyColors.ground }}>
+    <View style={{ flex: 1, backgroundColor: Lily2.ground }}>
       <LilyChoiceStep
         step={7}
         question="Have you ever felt like harming yourself or giving up?"
@@ -75,15 +75,15 @@ export default function SafetyCheck() {
             left: 22,
             right: 22,
             bottom: 118,
-            backgroundColor: LilyColors.surfaceCard,
+            backgroundColor: Lily2.surface,
             borderWidth: 1,
-            borderColor: 'rgba(63,191,127,0.18)',
+            borderColor: Lily2.hairline,
             borderRadius: 22,
             paddingVertical: 15,
             paddingHorizontal: 16,
           }}
         >
-          <Text style={{ fontFamily: LilyFonts.serif, fontSize: 16, color: '#D3EADF' }}>
+          <Text style={{ fontFamily: LilyFonts.serif, fontSize: 16, color: Lily2.text }}>
             I&apos;m here for you
           </Text>
           <Text
@@ -91,7 +91,7 @@ export default function SafetyCheck() {
               fontSize: 12.5,
               lineHeight: 20,
               fontFamily: LilyFonts.sans,
-              color: '#9FBCAE',
+              color: Lily2.textSecondary,
               marginTop: 4,
             }}
           >

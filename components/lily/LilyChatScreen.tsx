@@ -1,4 +1,7 @@
-import { LilyColors, LilyFonts, LilyGradients } from '@/constants/lily';
+import { Haze } from '@/components/chat/Haze';
+import { DictationBar } from '@/components/lily/DictationBar';
+import { Lily2, LilyFonts } from '@/constants/lily';
+import { useDictation } from '@/hooks/useDictation';
 import {
   ChatError,
   ChatMessage,
@@ -8,30 +11,20 @@ import {
   formatTime,
   sendMessage,
 } from '@/services/lilyChat';
-import { DictationBar } from '@/components/lily/DictationBar';
-import { useDictation } from '@/hooks/useDictation';
 import { markSummariesStale } from '@/state/summariesFreshness';
-import { useAuth } from '@clerk/clerk-expo';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useAuth, useUser } from '@clerk/clerk-expo';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
-import { LinearGradient } from 'expo-linear-gradient';
+import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  Alert,
-  Keyboard,
-  TouchableOpacity,
-  ScrollView,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Alert, Keyboard, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import Animated, {
   Easing,
-  useAnimatedKeyboard,
   FadeIn,
   FadeInDown,
+  useAnimatedKeyboard,
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
   withDelay,
   withRepeat,
@@ -41,36 +34,26 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
-import { LilyMenu, LilyMenuButton } from './LilyMenu';
+import { LilyMenu } from './LilyMenu';
 
-const BODY_SIZE = 14;
-const BODY_LINE = 21.7; // 14 × 1.55, per the design doc
-const META_SIZE = 9.5;
+const EASE = Easing.bezier(0.22, 0.9, 0.3, 1);
+/** `tint()` colours from the design. */
+const STARTERS = [
+  { label: 'Something’s on my mind', dot: '#ACA6E0' },
+  { label: 'Help me untangle a feeling', dot: '#E0A3A0' },
+  { label: 'I just need to vent', dot: '#E3BC7E' },
+] as const;
 
 /* ── Icons ─────────────────────────────────────────────────────────────────── */
 
 function ImageIcon() {
   return (
-    <Svg
-      width={20}
-      height={20}
-      viewBox="0 0 24 24"
-      fill="none"
-      style={{ transform: [{ rotate: '-12deg' }] }}
-    >
-      <Rect
-        x={3}
-        y={4.5}
-        width={18}
-        height={15}
-        rx={3.5}
-        stroke={LilyColors.iconMuted}
-        strokeWidth={1.7}
-      />
-      <Circle cx={8.6} cy={10} r={1.6} stroke={LilyColors.iconMuted} strokeWidth={1.7} />
+    <Svg width={17} height={17} viewBox="0 0 24 24" fill="none" style={{ transform: [{ rotate: '-10deg' }] }}>
+      <Rect x={3} y={4.5} width={18} height={15} rx={3.5} stroke={Lily2.textChip} strokeWidth={1.7} />
+      <Circle cx={8.6} cy={10} r={1.6} stroke={Lily2.textChip} strokeWidth={1.7} />
       <Path
         d="M3.6 16.6l4.6-4.2a2 2 0 0 1 2.7 0l3.5 3.2m0 0l2-1.8a2 2 0 0 1 2.7 0l1.4 1.3"
-        stroke={LilyColors.iconMuted}
+        stroke={Lily2.textChip}
         strokeWidth={1.7}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -79,289 +62,131 @@ function ImageIcon() {
   );
 }
 
-function MicIcon({ active = false }: { active?: boolean }) {
-  const stroke = active ? '#04170D' : LilyColors.textNeutral;
+function MicIcon() {
   return (
-    <Svg width={15} height={15} viewBox="0 0 24 24" fill="none">
-      <Rect x={9} y={2.5} width={6} height={12} rx={3} stroke={stroke} strokeWidth={1.7} />
-      <Path
-        d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"
-        stroke={stroke}
-        strokeWidth={1.7}
-        strokeLinecap="round"
-      />
+    <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
+      <Rect x={9} y={2.5} width={6} height={12} rx={3} stroke={Lily2.text} strokeWidth={1.7} />
+      <Path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" stroke={Lily2.text} strokeWidth={1.7} strokeLinecap="round" />
     </Svg>
   );
 }
 
 function NewChatIcon() {
   return (
-    <Svg width={16} height={16} viewBox="0 0 24 24" fill="none">
+    <Svg width={18} height={18} viewBox="0 0 24 24" fill="none">
       <Path
         d="M20.5 11.7c0 4.5-3.9 8.1-8.7 8.1a9.6 9.6 0 0 1-3-.5L4 20.6l1.5-3.6a7.8 7.8 0 0 1-1.7-4.8C3.8 7.7 7.7 4 12.5 4"
-        stroke={LilyColors.icon}
+        stroke={Lily2.text}
         strokeWidth={1.6}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <Path
-        d="M17.5 3.5v6M20.5 6.5h-6"
-        stroke={LilyColors.icon}
-        strokeWidth={1.6}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        opacity={0.9}
-      />
+      <Path d="M17.5 3.5v6M20.5 6.5h-6" stroke={Lily2.text} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   );
 }
-
-/* Starter-prompt icons for the empty thread. */
-
-function MindIcon() {
-  return (
-    <Svg width={17} height={17} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M20 11.4c0 4.2-3.6 7.6-8 7.6a9 9 0 0 1-2.8-.4L4.5 20l1.4-3.4A7.3 7.3 0 0 1 4 11.4C4 7.2 7.6 4 12 4s8 3.2 8 7.4z"
-        stroke={LilyColors.iconMuted}
-        strokeWidth={1.6}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </Svg>
-  );
-}
-
-function TangleIcon() {
-  return (
-    <Svg width={17} height={17} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M4 15.5c3.5 3 7-3.5 10.5-1 2.4 1.7 1 5-1.4 4.4-2.6-.6-2.2-4.6.4-6.4 3-2.1 6.6-.6 8.5 1.5"
-        stroke={LilyColors.iconMuted}
-        strokeWidth={1.6}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <Path
-        d="M2.6 9.6c3-2.6 6.2 2.4 9.4.6"
-        stroke={LilyColors.iconMuted}
-        strokeWidth={1.6}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        opacity={0.55}
-      />
-    </Svg>
-  );
-}
-
-function VentIcon() {
-  return (
-    <Svg width={17} height={17} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M3 12c1.6-4 3.2-4 4.8 0s3.2 4 4.8 0 3.2-4 4.8 0 3.2 4 4.6 0"
-        stroke={LilyColors.iconMuted}
-        strokeWidth={1.6}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </Svg>
-  );
-}
-
-const STARTERS = [
-  { key: 'mind', Icon: MindIcon, label: 'Something’s on my mind' },
-  { key: 'tangle', Icon: TangleIcon, label: 'Help me untangle a feeling' },
-  { key: 'vent', Icon: VentIcon, label: 'I just need to vent' },
-] as const;
 
 function CloseIcon() {
   return (
     <Svg width={12} height={12} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M6 6l12 12M18 6L6 18"
-        stroke={LilyColors.textPrimary}
-        strokeWidth={2.4}
-        strokeLinecap="round"
-      />
+      <Path d="M6 6l12 12M18 6L6 18" stroke={Lily2.text} strokeWidth={2.4} strokeLinecap="round" />
     </Svg>
   );
 }
 
 function SendIcon() {
   return (
-    <Svg width={14} height={14} viewBox="0 0 24 24" fill="none">
-      <Path
-        d="M12 19V5M5 12l7-7 7 7"
-        stroke="#04170D"
-        strokeWidth={2.2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+    <Svg width={15} height={15} viewBox="0 0 24 24" fill="none">
+      <Path d="M12 19V5M5 12l7-7 7 7" stroke={Lily2.ctaText} strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   );
 }
 
-/* ── Message bubbles ───────────────────────────────────────────────────────── */
+/* ── Motion bits ───────────────────────────────────────────────────────────── */
 
-function LilyBubble({ message }: { message: ChatMessage }) {
-  return (
-    <Animated.View entering={FadeInDown.duration(450)} style={{ alignItems: 'flex-start' }}>
-      <View style={{ maxWidth: '80%' }}>
-        <View
-          style={{
-            backgroundColor: LilyColors.surface,
-            borderWidth: 1,
-            borderColor: LilyColors.hairline,
-            borderTopLeftRadius: 20,
-            borderTopRightRadius: 20,
-            borderBottomRightRadius: 20,
-            borderBottomLeftRadius: 6,
-            paddingVertical: 11,
-            paddingHorizontal: 14,
-          }}
-        >
-          <Text
-            style={{
-              fontSize: BODY_SIZE,
-              lineHeight: BODY_LINE,
-              letterSpacing: 0.05,
-              fontFamily: LilyFonts.sans,
-              color: LilyColors.textPrimary,
-            }}
-          >
-            {message.text}
-          </Text>
-        </View>
-        <Text
-          style={{
-            fontSize: META_SIZE,
-            fontFamily: LilyFonts.sans,
-            color: LilyColors.textFaint,
-            paddingTop: 5,
-            paddingLeft: 10,
-          }}
-        >
-          {message.time}
-        </Text>
-      </View>
-    </Animated.View>
-  );
-}
-
-function UserBubble({ message }: { message: ChatMessage }) {
-  return (
-    <Animated.View entering={FadeInDown.duration(450)} style={{ alignItems: 'flex-end' }}>
-      <View style={{ maxWidth: '80%' }}>
-        <View
-          style={{
-            backgroundColor: LilyColors.userBubble,
-            borderWidth: 1,
-            borderColor: LilyColors.hairlineSoft,
-            borderTopLeftRadius: 20,
-            borderTopRightRadius: 20,
-            borderBottomRightRadius: 6,
-            borderBottomLeftRadius: 20,
-            overflow: 'hidden',
-          }}
-        >
-          {!!message.imageUri && (
-            <Image
-              source={{ uri: message.imageUri }}
-              contentFit="cover"
-              style={{ width: 180, height: 180, backgroundColor: LilyColors.surface }}
-            />
-          )}
-          {!!message.text && (
-            <Text
-              style={{
-                fontSize: BODY_SIZE,
-                lineHeight: BODY_LINE,
-                fontFamily: LilyFonts.sans,
-                color: LilyColors.textStrong,
-                paddingVertical: 11,
-                paddingHorizontal: 14,
-              }}
-            >
-              {message.text}
-            </Text>
-          )}
-        </View>
-        <Text
-          style={{
-            fontSize: META_SIZE,
-            fontFamily: LilyFonts.sans,
-            color: LilyColors.textFaint,
-            textAlign: 'right',
-            paddingTop: 5,
-            paddingRight: 10,
-          }}
-        >
-          {message.time}
-        </Text>
-      </View>
-    </Animated.View>
-  );
-}
-
-/* ── Typing indicator ──────────────────────────────────────────────────────── */
-
-function TypingDot({ delay }: { delay: number }) {
-  const progress = useSharedValue(0);
-
+/** The green dot — design `lBreathe`. */
+function BreathingDot({ size, period }: { size: number; period: number }) {
+  const reduce = useReducedMotion();
+  const t = useSharedValue(0);
   useEffect(() => {
-    progress.value = withDelay(
-      delay,
-      withRepeat(
-        withSequence(
-          withTiming(1, { duration: 390, easing: Easing.inOut(Easing.ease) }),
-          withTiming(0, { duration: 390, easing: Easing.inOut(Easing.ease) }),
-          withTiming(0, { duration: 520 }),
-        ),
-        -1,
-        false,
-      ),
-    );
-  }, [delay, progress]);
-
+    if (reduce) return;
+    t.value = withRepeat(withTiming(1, { duration: period / 2, easing: Easing.inOut(Easing.ease) }), -1, true);
+  }, [period, reduce, t]);
   const style = useAnimatedStyle(() => ({
-    opacity: 0.35 + progress.value * 0.55,
-    transform: [{ translateY: -3 * progress.value }],
+    opacity: 0.85 + t.value * 0.15,
+    transform: [{ scale: 1 + t.value * 0.35 }],
   }));
-
   return (
     <Animated.View
-      style={[
-        { width: 6, height: 6, borderRadius: 3, backgroundColor: LilyColors.accent },
-        style,
-      ]}
+      style={[{ width: size, height: size, borderRadius: size / 2, backgroundColor: Lily2.accent }, style]}
     />
   );
 }
 
-function TypingBubble() {
+/* ── Messages ──────────────────────────────────────────────────────────────── */
+
+const TEXT_STYLE = { fontFamily: LilyFonts.sans, color: Lily2.text } as const;
+
+function LilyMessage({ message, reveal }: { message: ChatMessage; reveal: boolean }) {
+  const reduce = useReducedMotion();
+  const total = message.text.length;
+  const [n, setN] = useState(reveal && !reduce ? 0 : total);
+
+  useEffect(() => {
+    if (!reveal || reduce) return;
+    const id = setInterval(() => {
+      setN((v) => {
+        if (v + 2 >= total) clearInterval(id);
+        return Math.min(total, v + 2);
+      });
+    }, 22);
+    return () => clearInterval(id);
+  }, [reveal, reduce, total]);
+
   return (
-    <View style={{ alignItems: 'flex-start' }}>
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: 5,
-          backgroundColor: LilyColors.surface,
-          borderWidth: 1,
-          borderColor: LilyColors.hairline,
-          borderTopLeftRadius: 20,
-          borderTopRightRadius: 20,
-          borderBottomRightRadius: 20,
-          borderBottomLeftRadius: 6,
-          paddingVertical: 12,
-          paddingHorizontal: 15,
-        }}
-      >
-        <TypingDot delay={0} />
-        <TypingDot delay={180} />
-        <TypingDot delay={360} />
-      </View>
-    </View>
+    <Animated.View entering={FadeInDown.duration(450).easing(EASE)} style={{ alignItems: 'flex-start' }}>
+      <Text style={[TEXT_STYLE, { fontSize: 16, lineHeight: 26.4, paddingVertical: 2 }]}>
+        {message.text.slice(0, n)}
+        {n < total && <Text style={{ color: Lily2.text }}>{' \u258C'}</Text>}
+      </Text>
+    </Animated.View>
+  );
+}
+
+function UserMessage({ message }: { message: ChatMessage }) {
+  return (
+    <Animated.View
+      entering={FadeInDown.duration(400).easing(EASE)}
+      style={{ alignItems: 'flex-end', gap: 6 }}
+    >
+      {!!message.imageUri && (
+        <Image
+          source={{ uri: message.imageUri }}
+          contentFit="cover"
+          style={{
+            width: 180,
+            height: 180,
+            borderRadius: 18,
+            borderWidth: 1,
+            borderColor: 'rgba(255,255,255,0.07)',
+            backgroundColor: Lily2.surface,
+          }}
+        />
+      )}
+      {!!message.text && (
+        <View
+          style={{
+            maxWidth: '82%',
+            backgroundColor: '#1E1E1E',
+            borderRadius: 18,
+            paddingVertical: 10,
+            paddingHorizontal: 15,
+          }}
+        >
+          <Text style={[TEXT_STYLE, { fontSize: 15.5, lineHeight: 24 }]}>{message.text}</Text>
+        </View>
+      )}
+    </Animated.View>
   );
 }
 
@@ -378,27 +203,15 @@ export default function LilyChatScreen() {
   const [historyError, setHistoryError] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
   const [attachment, setAttachment] = useState<string | null>(null);
-  const [focused, setFocused] = useState(false);
+  const [revealId, setRevealId] = useState<string | null>(null);
   const [typing, setTyping] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
-  /** Collapsed = the resting single-line pill; it grows once there is anything in it. */
-  const expanded = focused || !!draft || !!attachment;
-  /** Drives the mic → send swap in the composer. */
   const canSend = !!draft.trim() || !!attachment;
-  /** A fresh thread shows starter prompts instead of the date header. */
-  const isEmpty = messages.length === 0;
-
-  const barWidth = useSharedValue(76);
-
-  useEffect(() => {
-    barWidth.value = withTiming(expanded ? 100 : 76, {
-      duration: 280,
-      easing: Easing.bezier(0.22, 0.9, 0.3, 1),
-    });
-  }, [expanded, barWidth]);
-
-  const barStyle = useAnimatedStyle(() => ({ width: `${barWidth.value}%` }));
+  const { user } = useUser();
+  const firstName = (user?.firstName ?? '').trim() || 'friend';
+  /** A fresh thread shows the greeting and starters (design `showStarters`). */
+  const isEmpty = messages.length <= 1 && !typing && !draft;
 
   const bottomInset = Math.max(insets.bottom, 6);
 
@@ -448,13 +261,10 @@ export default function LilyChatScreen() {
       keyboardOpen.value === 1 ? Math.max(keyboard.height.value, bottomInset) : bottomInset,
   }));
 
-  // Android's back button hides the keyboard without blurring the input, so `focused`
-  // would stay true and the bar would stay expanded. Collapse it by hand on dismiss —
-  // a non-empty draft still holds it open, via `expanded`.
+  // Android's back button hides the keyboard without blurring the input; blur by hand.
   useEffect(() => {
     const sub = Keyboard.addListener('keyboardDidHide', () => {
       inputRef.current?.blur();
-      setFocused(false);
     });
     return () => sub.remove();
   }, []);
@@ -567,6 +377,7 @@ export default function LilyChatScreen() {
         userMessage,
         reply,
       ]);
+      setRevealId(reply.id);
       // Sending proves the token is good, so a banner from a failed mount-time load
       // is now stale. Backfill the thread we couldn't fetch earlier.
       if (historyError) {
@@ -602,6 +413,7 @@ export default function LilyChatScreen() {
   // a reload pulled the old thread straight back.
   const handleNewConversation = useCallback(async () => {
     setMessages(OPENING_THREAD);
+    setRevealId(null);
     setDraft('');
     setTyping(false);
     setHistoryError(null);
@@ -614,232 +426,168 @@ export default function LilyChatScreen() {
       // The idle timer closes it anyway; nothing to undo on screen.
     }
   }, [userId]);
+  const headerTop = Math.max(insets.top, 16) + 12;
+  const hour = new Date().getHours();
+  const greeting = `${hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'}, ${firstName}.`;
 
-  const headerTop = Math.max(insets.top, 16) + 6;
+  const roundBtn = {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: Lily2.surfaceButton,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+  };
 
   return (
-    <View style={{ flex: 1, backgroundColor: LilyColors.ground }}>
+    <View style={{ flex: 1, backgroundColor: Lily2.ground, overflow: 'hidden' }}>
+      <Haze />
+
       {/* The keyboard offset is applied by hand. Under Android edge-to-edge the window
           does not resize, so `KeyboardAvoidingView` either buried the composer (no
           behavior) or failed to unwind its padding on dismiss (behavior="padding").
           See `keyboardOpen` above for why the hook's height is gated rather than
           applied directly. */}
       <Animated.View style={[{ flex: 1 }, contentStyle]}>
-        {/* Header — the menu button floats over the left slot, so the title block
-            is centred between two equal 34pt reservations. */}
         <View
           style={{
             paddingTop: headerTop,
-            paddingHorizontal: 16,
+            paddingHorizontal: 14,
             paddingBottom: 8,
             flexDirection: 'row',
             alignItems: 'center',
             gap: 10,
-            minHeight: 34,
           }}
         >
-          <View style={{ width: 34 }} />
+          <Pressable
+            onPress={() => setMenuOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Open menu"
+            hitSlop={4}
+            style={({ pressed }) => [roundBtn, { gap: 5, transform: [{ scale: pressed ? 0.92 : 1 }] }]}
+          >
+            <View style={{ width: 15, height: 1.6, borderRadius: 2, backgroundColor: Lily2.text }} />
+            <View style={{ width: 15, height: 1.6, borderRadius: 2, backgroundColor: Lily2.text }} />
+          </Pressable>
 
-          <View style={{ flex: 1, alignItems: 'center', gap: 2 }}>
+          <View style={{ flex: 1, alignItems: 'center' }}>
+            <Text style={{ fontFamily: LilyFonts.serif, fontSize: 21, lineHeight: 24, color: Lily2.text }}>
+              Lily
+            </Text>
+          </View>
+
+          <Pressable
+            onPress={handleNewConversation}
+            accessibilityRole="button"
+            accessibilityLabel="New conversation"
+            hitSlop={4}
+            style={({ pressed }) => [roundBtn, { transform: [{ scale: pressed ? 0.92 : 1 }] }]}
+          >
+            <NewChatIcon />
+          </Pressable>
+        </View>
+
+        {isEmpty ? (
+          <Animated.View
+            entering={FadeInDown.duration(700).easing(EASE)}
+            style={{
+              flex: 1,
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: 14,
+              paddingHorizontal: 28,
+              paddingBottom: 40,
+            }}
+          >
+            <BreathingDot size={10} period={3600} />
             <Text
               style={{
                 fontFamily: LilyFonts.serif,
-                fontSize: 17,
-                lineHeight: 19,
-                letterSpacing: 0.2,
-                color: LilyColors.textPrimary,
+                fontSize: 36,
+                lineHeight: 40,
+                letterSpacing: -0.3,
+                color: Lily2.text,
+                textAlign: 'center',
               }}
             >
-              Lily
+              {greeting}
             </Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
-              <View
-                style={{ width: 4, height: 4, borderRadius: 2, backgroundColor: LilyColors.accent }}
-              />
-              <Text
-                style={{
-                  fontSize: 10,
-                  fontFamily: LilyFonts.sans,
-                  color: LilyColors.textNeutralMuted,
-                  letterSpacing: 0.1,
-                }}
-              >
-                Here with you
-              </Text>
-            </View>
-          </View>
-
-          <TouchableOpacity
-            onPress={handleNewConversation}
-            hitSlop={8}
-            style={{
-              width: 34,
-              height: 34,
-              borderRadius: 17,
-              backgroundColor: LilyColors.surfaceButtonRaised,
-              borderWidth: 1,
-              borderColor: LilyColors.hairlineFaint,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <NewChatIcon />
-          </TouchableOpacity>
-        </View>
-
-        {/* Thread */}
-        <ScrollView
-          ref={scrollRef}
-          style={{ flex: 1 }}
-          contentContainerStyle={{
-            paddingTop: 2,
-            paddingHorizontal: 16,
-            paddingBottom: 10,
-            gap: 10,
-          }}
-          keyboardDismissMode="interactive"
-          showsVerticalScrollIndicator={false}
-        >
-          <View style={{ alignItems: 'center', gap: 4, paddingTop: 6, paddingBottom: 10 }}>
-            <Text
-              style={{
-                fontSize: 9.5,
-                letterSpacing: 0.6,
-                textTransform: 'uppercase',
-                fontFamily: LilyFonts.sans,
-                color: LilyColors.textFaint,
-              }}
-            >
-              Today
-            </Text>
-            <Text style={{ fontSize: 9.5, fontFamily: LilyFonts.sans, color: LilyColors.textFaint }}>
-              Private · only you and Lily
-            </Text>
-          </View>
-
-          {messages.map((m) =>
-            m.role === 'lily' ? (
-              <LilyBubble key={m.id} message={m} />
-            ) : (
-              <UserBubble key={m.id} message={m} />
-            ),
-          )}
-
-          {typing && <TypingBubble />}
-
-          {!!historyError && (
-            <View
-              style={{
-                alignSelf: 'center',
-                marginTop: 12,
-                paddingVertical: 9,
-                paddingHorizontal: 14,
-                borderRadius: 100,
-                backgroundColor: LilyColors.surface,
-                borderWidth: 1,
-                borderColor: LilyColors.hairline,
-              }}
-            >
-              <Text
-                style={{
-                  fontSize: 11.5,
-                  fontFamily: LilyFonts.sans,
-                  color: LilyColors.textMuted,
-                  textAlign: 'center',
-                }}
-              >
-                {historyError}
-              </Text>
-            </View>
-          )}
-        </ScrollView>
-
-        {/* Starters — shown only on a fresh thread, they fill the draft rather than
-            sending, so the first message is still the user's own words. */}
-        {isEmpty && (
-          <Animated.View
-            entering={FadeIn.duration(220)}
-            style={{ paddingHorizontal: 22, paddingBottom: 14 }}
-          >
-            {STARTERS.map(({ key, Icon, label }) => (
-              <TouchableOpacity
-                key={key}
-                onPress={() => setDraft(label)}
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  gap: 13,
-                  paddingVertical: 11,
-                  paddingHorizontal: 4,
-                  borderRadius: 12,
-                }}
-              >
-                <View style={{ width: 22, alignItems: 'center' }}>
-                  <Icon />
-                </View>
-                <Text
-                  style={{
-                    fontSize: 13.5,
-                    letterSpacing: 0.1,
-                    fontFamily: LilyFonts.sans,
-                    color: LilyColors.textNeutralSoft,
-                  }}
-                >
-                  {label}
-                </Text>
-              </TouchableOpacity>
-            ))}
           </Animated.View>
+        ) : (
+          <ScrollView
+            ref={scrollRef}
+            style={{ flex: 1 }}
+            contentContainerStyle={{ paddingTop: 8, paddingHorizontal: 18, paddingBottom: 14, gap: 14 }}
+            keyboardDismissMode="interactive"
+            showsVerticalScrollIndicator={false}
+          >
+            {messages.map((m) =>
+              m.role === 'lily' ? (
+                <LilyMessage key={m.id} message={m} reveal={m.id === revealId} />
+              ) : (
+                <UserMessage key={m.id} message={m} />
+              ),
+            )}
+
+            {typing && (
+              <Animated.View entering={FadeIn.duration(300)} style={{ paddingVertical: 6, paddingHorizontal: 2 }}>
+                <BreathingDot size={12} period={1200} />
+              </Animated.View>
+            )}
+
+            {!!historyError && (
+              <View
+                style={{
+                  alignSelf: 'center',
+                  marginTop: 12,
+                  paddingVertical: 9,
+                  paddingHorizontal: 14,
+                  borderRadius: 100,
+                  backgroundColor: Lily2.surfaceRaised,
+                  borderWidth: 1,
+                  borderColor: Lily2.hairline,
+                }}
+              >
+                <Text style={{ fontSize: 11.5, fontFamily: LilyFonts.sans, color: Lily2.textMuted, textAlign: 'center' }}>
+                  {historyError}
+                </Text>
+              </View>
+            )}
+          </ScrollView>
         )}
 
         {/* Composer */}
-        <View
-          style={{
-            paddingHorizontal: 12,
-            paddingBottom: 6,
-            alignItems: 'center',
-          }}
-        >
+        <View style={{ paddingHorizontal: 12, paddingTop: 4, paddingBottom: 12 }}>
           {/* A take in progress replaces the input entirely, so there is never a
               question about whether the mic is open. */}
           {dictation.state !== 'idle' ? (
-            <View style={{ width: '100%' }}>
-              <DictationBar dictation={dictation} />
-            </View>
+            <DictationBar dictation={dictation} />
           ) : (
-            /* The bar rests at 76% width and grows to full on focus — the design's way
-               of keeping the idle composer quiet. */
-            <Animated.View
-            style={[
-              {
-                borderRadius: 26,
-                overflow: 'hidden',
+            <View
+              style={{
+                backgroundColor: Lily2.surfaceRaised,
                 borderWidth: 1,
-                borderColor: LilyColors.hairlineDim,
-                backgroundColor: LilyColors.surfaceComposer,
-              },
-              barStyle,
-            ]}
-          >
+                borderColor: 'rgba(255,255,255,0.09)',
+                borderRadius: 24,
+                paddingTop: 12,
+                paddingBottom: 10,
+                paddingLeft: 16,
+                paddingRight: 10,
+              }}
+            >
               {!!attachment && (
-                <Animated.View
-                  entering={FadeIn.duration(160)}
-                  style={{ paddingTop: 10, paddingLeft: 12 }}
-                >
+                <Animated.View entering={FadeIn.duration(160)} style={{ paddingBottom: 10 }}>
                   <View style={{ width: 62, height: 62 }}>
                     <Image
                       source={{ uri: attachment }}
                       contentFit="cover"
-                      style={{
-                        width: 62,
-                        height: 62,
-                        borderRadius: 14,
-                        backgroundColor: LilyColors.surface,
-                      }}
+                      style={{ width: 62, height: 62, borderRadius: 14, backgroundColor: Lily2.surface }}
                     />
-                    <TouchableOpacity
+                    <Pressable
                       onPress={() => setAttachment(null)}
-                      hitSlop={8}
+                      accessibilityRole="button"
+                      accessibilityLabel="Remove photo"
+                      hitSlop={12}
                       style={{
                         position: 'absolute',
                         top: -5,
@@ -849,115 +597,129 @@ export default function LilyChatScreen() {
                         borderRadius: 10,
                         alignItems: 'center',
                         justifyContent: 'center',
-                        backgroundColor: LilyColors.ground,
+                        backgroundColor: Lily2.ground,
                         borderWidth: 1,
-                        borderColor: LilyColors.hairlineBright,
+                        borderColor: Lily2.hairline,
                       }}
                     >
                       <CloseIcon />
-                    </TouchableOpacity>
+                    </Pressable>
                   </View>
                 </Animated.View>
               )}
 
-              <View
+              <TextInput
+                ref={inputRef}
+                value={draft}
+                onChangeText={setDraft}
+                onSubmitEditing={handleSend}
+                placeholder="Talk to Lily"
+                placeholderTextColor={Lily2.textFaint}
+                returnKeyType="send"
+                multiline
                 style={{
-                  flexDirection: 'row',
-                  alignItems: 'flex-end',
-                  gap: 4,
-                  paddingVertical: 6,
+                  minHeight: 26,
+                  maxHeight: 140,
+                  fontSize: 16,
+                  lineHeight: 24,
+                  fontFamily: LilyFonts.sans,
+                  color: Lily2.text,
+                  paddingVertical: 2,
                   paddingRight: 6,
-                  paddingLeft: 10,
                 }}
-              >
-                <TouchableOpacity
+              />
+
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 }}>
+                <Pressable
                   onPress={handlePickImage}
-                  hitSlop={6}
+                  accessibilityRole="button"
+                  accessibilityLabel="Add a photo"
+                  hitSlop={5}
                   style={{
-                    width: 30,
-                    height: 30,
-                    borderRadius: 15,
+                    width: 34,
+                    height: 34,
+                    borderRadius: 10,
+                    borderWidth: 1,
+                    borderColor: Lily2.hairline,
                     alignItems: 'center',
                     justifyContent: 'center',
                   }}
                 >
                   <ImageIcon />
-                </TouchableOpacity>
-
-                <TextInput
-                  ref={inputRef}
-                  value={draft}
-                  onChangeText={setDraft}
-                  onFocus={() => setFocused(true)}
-                  onBlur={() => setFocused(false)}
-                  onSubmitEditing={handleSend}
-                  placeholder={expanded ? 'Tell Lily what’s on your mind' : 'Message Lily'}
-                  placeholderTextColor={LilyColors.textMuted}
-                  returnKeyType="send"
-                  multiline
-                  style={{
-                    flex: 1,
-                    minWidth: 0,
-                    minHeight: 30,
-                    maxHeight: expanded ? 118 : 30,
-                    fontSize: 14,
-                    lineHeight: 18,
-                    fontFamily: LilyFonts.sans,
-                    color: LilyColors.textPrimary,
-                    paddingTop: 6,
-                    paddingBottom: 6,
+                </Pressable>
+                <View style={{ flex: 1 }} />
+                <Pressable
+                  onPress={() => {
+                    draftBeforeDictation.current = draft.trim();
+                    dictation.start();
                   }}
-                />
-
-                {/* One button, two jobs: dictation while the box is empty, send once
-                    there is something to send — the way ChatGPT's composer swaps. */}
-                {canSend ? (
-                  <TouchableOpacity onPress={handleSend} hitSlop={6}>
-                    {/* borderRadius lives on the gradient itself — putting it on the
-                        TouchableOpacity with overflow:hidden + elevation squares off on Android. */}
-                    <LinearGradient
-                      colors={LilyGradients.send}
-                      start={{ x: 0.1, y: 0 }}
-                      end={{ x: 0.9, y: 1 }}
-                      style={{
-                        width: 32,
-                        height: 32,
-                        borderRadius: 16,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <SendIcon />
-                    </LinearGradient>
-                  </TouchableOpacity>
-                ) : (
-                  <TouchableOpacity
-                    hitSlop={6}
-                    onPress={() => {
-                      draftBeforeDictation.current = draft.trim();
-                      dictation.start();
-                    }}
-                    style={{
-                      width: 32,
-                      height: 32,
-                      borderRadius: 16,
-                      backgroundColor: LilyColors.surfaceMic,
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <MicIcon />
-                  </TouchableOpacity>
-                )}
+                  accessibilityRole="button"
+                  accessibilityLabel="Dictate a message"
+                  hitSlop={5}
+                  style={{ width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' }}
+                >
+                  <MicIcon />
+                </Pressable>
+                <Pressable
+                  onPress={handleSend}
+                  disabled={!canSend}
+                  accessibilityRole="button"
+                  accessibilityLabel="Send"
+                  hitSlop={5}
+                  style={{
+                    width: 34,
+                    height: 34,
+                    borderRadius: 10,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: canSend ? Lily2.cta : '#2A2A2A',
+                    opacity: canSend ? 1 : 0.55,
+                  }}
+                >
+                  <SendIcon />
+                </Pressable>
               </View>
-            </Animated.View>
+            </View>
+          )}
+
+          {/* Starters fill the draft rather than sending (design `pick`). */}
+          {isEmpty && dictation.state === 'idle' && (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={{ gap: 8, paddingTop: 12, paddingHorizontal: 2 }}
+              style={{ flexGrow: 0 }}
+            >
+              {STARTERS.map(({ label, dot }, i) => (
+                <Animated.View key={label} entering={FadeInDown.duration(450).delay(200 + i * 80)}>
+                  <Pressable
+                    onPress={() => {
+                      setDraft(label);
+                      inputRef.current?.focus();
+                    }}
+                    accessibilityRole="button"
+                    style={({ pressed }) => ({
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 7,
+                      height: 36,
+                      paddingHorizontal: 14,
+                      borderRadius: 100,
+                      borderWidth: 1,
+                      borderColor: 'rgba(255,255,255,0.1)',
+                      backgroundColor: pressed ? 'rgba(255,255,255,0.05)' : 'transparent',
+                    })}
+                  >
+                    <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: dot }} />
+                    <Text style={{ fontSize: 13, fontFamily: LilyFonts.sans, color: Lily2.textChip }}>{label}</Text>
+                  </Pressable>
+                </Animated.View>
+              ))}
+            </ScrollView>
           )}
         </View>
       </Animated.View>
-
-      {/* Rendered last so it paints above the scroll view on Android, where
-          zIndex alone is not enough without elevation. */}
-      <LilyMenuButton onPress={() => setMenuOpen(true)} top={headerTop + 2} />
 
       <LilyMenu
         visible={menuOpen}

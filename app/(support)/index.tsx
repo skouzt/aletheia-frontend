@@ -1,5 +1,5 @@
 import { CloseX } from '@/components/lily/ui';
-import { LilyColors, LilyFonts } from '@/constants/lily';
+import { Lily2, LilyFonts } from '@/constants/lily';
 import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
@@ -55,7 +55,7 @@ export default function HelpSupportScreen() {
   }
 
   return (
-    <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: LilyColors.scrim }}>
+    <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: Lily2.scrim }}>
       {isVisible && (
         <Animated.View
           entering={SlideInDown.duration(400).easing(Easing.out(Easing.ease))}
@@ -63,11 +63,11 @@ export default function HelpSupportScreen() {
           style={{
             height: '92%',
             overflow: 'hidden',
-            backgroundColor: LilyColors.ground,
+            backgroundColor: Lily2.ground,
             borderTopLeftRadius: 28,
             borderTopRightRadius: 28,
             borderTopWidth: 1,
-            borderTopColor: LilyColors.hairlineBright,
+            borderTopColor: Lily2.hairlineStrong,
           }}
         >
           <View style={{ alignItems: 'center', paddingTop: 10, paddingBottom: 4 }}>
@@ -95,7 +95,7 @@ export default function HelpSupportScreen() {
                 flex: 1,
                 fontFamily: LilyFonts.serif,
                 fontSize: 30,
-                color: LilyColors.textPrimary,
+                color: Lily2.text,
               }}
             >
               Help &amp; Support
@@ -109,7 +109,7 @@ export default function HelpSupportScreen() {
                 borderRadius: 17,
                 alignItems: 'center',
                 justifyContent: 'center',
-                backgroundColor: LilyColors.ghostFill,
+                backgroundColor: Lily2.surfaceButton,
               }}
             >
               <CloseX />
@@ -126,9 +126,9 @@ export default function HelpSupportScreen() {
                   key={item.q}
                   layout={LinearTransition.duration(220).easing(Easing.inOut(Easing.ease))}
                   style={{
-                    backgroundColor: LilyColors.surface,
+                    backgroundColor: Lily2.surface,
                     borderWidth: 1,
-                    borderColor: LilyColors.hairline,
+                    borderColor: Lily2.hairline,
                     borderRadius: 18,
                     overflow: 'hidden',
                   }}
@@ -148,12 +148,12 @@ export default function HelpSupportScreen() {
                         flex: 1,
                         fontSize: 15,
                         fontFamily: LilyFonts.sansMedium,
-                        color: LilyColors.textPrimary,
+                        color: Lily2.text,
                       }}
                     >
                       {item.q}
                     </Text>
-                    <Text style={{ color: LilyColors.accent, fontSize: 13 }}>
+                    <Text style={{ color: Lily2.textMuted, fontSize: 13 }}>
                       {openIndex === i ? '▲' : '▼'}
                     </Text>
                   </TouchableOpacity>
@@ -169,7 +169,7 @@ export default function HelpSupportScreen() {
                           fontSize: 14,
                           lineHeight: 23,
                           fontFamily: LilyFonts.sans,
-                          color: LilyColors.textBody,
+                          color: Lily2.textChip,
                         }}
                       >
                         {item.a}
@@ -182,7 +182,7 @@ export default function HelpSupportScreen() {
 
             <View
               style={{
-                backgroundColor: LilyColors.surface,
+                backgroundColor: Lily2.surface,
                 borderWidth: 1,
                 borderColor: 'rgba(63,191,127,0.18)',
                 borderRadius: 24,
@@ -191,7 +191,7 @@ export default function HelpSupportScreen() {
               }}
             >
               <Text
-                style={{ fontFamily: LilyFonts.serif, fontSize: 20, color: LilyColors.textPrimary }}
+                style={{ fontFamily: LilyFonts.serif, fontSize: 20, color: Lily2.text }}
               >
                 Still need help?
               </Text>
@@ -199,7 +199,7 @@ export default function HelpSupportScreen() {
                 style={{
                   fontSize: 13.5,
                   fontFamily: LilyFonts.sans,
-                  color: LilyColors.textMuted,
+                  color: Lily2.textMuted,
                   marginTop: 4,
                   marginBottom: 20,
                   textAlign: 'center',
@@ -216,11 +216,11 @@ export default function HelpSupportScreen() {
                   borderRadius: 100,
                   alignItems: 'center',
                   justifyContent: 'center',
-                  backgroundColor: LilyColors.accent,
+                  backgroundColor: Lily2.cta,
                 }}
               >
                 <Text
-                  style={{ fontSize: 15, fontFamily: LilyFonts.sansSemi, color: LilyColors.ground }}
+                  style={{ fontSize: 15, fontFamily: LilyFonts.sansSemi, color: Lily2.ctaText }}
                 >
                   Email Support
                 </Text>
@@ -230,7 +230,7 @@ export default function HelpSupportScreen() {
                 style={{
                   fontSize: 11.5,
                   fontFamily: LilyFonts.sans,
-                  color: LilyColors.textFaint,
+                  color: Lily2.textFaint,
                   marginTop: 14,
                 }}
               >

@@ -1,4 +1,4 @@
-import { LilyColors, LilyFonts } from '@/constants/lily';
+import { Lily2, LilyFonts } from '@/constants/lily';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
@@ -14,7 +14,7 @@ const TOTAL_STEPS = 7;
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
-    <Text style={{ fontSize: 15, fontFamily: LilyFonts.sansSemi, color: LilyColors.textPrimary }}>
+    <Text style={{ fontSize: 15, fontFamily: LilyFonts.sansSemi, color: Lily2.text }}>
       {children}
     </Text>
   );
@@ -42,17 +42,15 @@ function Chip({
         alignItems: 'center',
         justifyContent: 'center',
         borderWidth: 1,
-        borderColor: selected ? LilyColors.accent : LilyColors.hairline,
-        backgroundColor: selected
-          ? 'rgba(63,191,127,0.12)'
-          : LilyColors.surface,
+        borderColor: selected ? Lily2.text : Lily2.hairline,
+        backgroundColor: Lily2.surface,
       }}
     >
       <Text
         style={{
           fontSize: 14,
           fontFamily: selected ? LilyFonts.sansMedium : LilyFonts.sans,
-          color: selected ? LilyColors.accent : LilyColors.textBody,
+          color: selected ? Lily2.text : Lily2.textSecondary,
         }}
       >
         {label}
@@ -91,39 +89,25 @@ export default function PersonalDetails() {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: LilyColors.ground }}>
-      <View style={{ paddingTop: 20, paddingBottom: 6, alignItems: 'center' }}>
-        <Text
-          style={{ fontSize: 12.5, fontFamily: LilyFonts.sans, color: LilyColors.textMuted }}
-        >
-          Personal Details
-        </Text>
-      </View>
-
-      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 10, paddingVertical: 12 }}>
-        {Array.from({ length: TOTAL_STEPS }).map((_, i) => (
-          <View
-            key={i}
-            style={{
-              width: i === 0 ? 10 : 8,
-              height: i === 0 ? 10 : 8,
-              borderRadius: 9999,
-              backgroundColor: i === 0 ? LilyColors.accent : 'rgba(255,255,255,0.14)',
-            }}
-          />
-        ))}
+    <SafeAreaView style={{ flex: 1, backgroundColor: Lily2.ground }}>
+      <View
+        accessibilityRole="progressbar"
+        accessibilityLabel={`Step 1 of ${TOTAL_STEPS}`}
+        style={{ marginTop: 20, marginHorizontal: 22, height: 2, borderRadius: 1, backgroundColor: Lily2.hairline }}
+      >
+        <View style={{ width: `${100 / TOTAL_STEPS}%`, height: 2, borderRadius: 1, backgroundColor: Lily2.text }} />
       </View>
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 180 }}>
         <Text
           style={{
             fontFamily: LilyFonts.serif,
-            fontSize: 30,
-            lineHeight: 36,
-            textAlign: 'center',
-            color: LilyColors.textPrimary,
+            fontSize: 34,
+            lineHeight: 38,
+            letterSpacing: -0.3,
+            color: Lily2.text,
             paddingHorizontal: 24,
-            paddingTop: 22,
+            paddingTop: 28,
             paddingBottom: 22,
           }}
         >
@@ -140,20 +124,20 @@ export default function PersonalDetails() {
                 borderRadius: 16,
                 paddingHorizontal: 16,
                 justifyContent: 'center',
-                backgroundColor: LilyColors.surface,
+                backgroundColor: Lily2.surface,
                 borderWidth: 1,
-                borderColor: LilyColors.hairline,
+                borderColor: Lily2.hairline,
               }}
             >
               <TextInput
                 placeholder="What should I call you?"
-                placeholderTextColor={LilyColors.textFaint}
+                placeholderTextColor={Lily2.textGhost}
                 value={name}
                 onChangeText={setName}
                 style={{
                   fontFamily: LilyFonts.sans,
                   fontSize: 15,
-                  color: LilyColors.textPrimary,
+                  color: Lily2.text,
                   padding: 0,
                 }}
               />
@@ -206,18 +190,15 @@ export default function PersonalDetails() {
                     paddingHorizontal: 16,
                     justifyContent: 'center',
                     borderWidth: 1,
-                    borderColor: support === opt ? LilyColors.accent : LilyColors.hairline,
-                    backgroundColor:
-                      support === opt
-                        ? 'rgba(63,191,127,0.12)'
-                        : LilyColors.surface,
+                    borderColor: support === opt ? Lily2.text : Lily2.hairline,
+                    backgroundColor: Lily2.surface,
                   }}
                 >
                   <Text
                     style={{
                       fontSize: 15,
                       fontFamily: support === opt ? LilyFonts.sansMedium : LilyFonts.sans,
-                      color: support === opt ? LilyColors.accent : LilyColors.textBody,
+                      color: support === opt ? Lily2.text : Lily2.textSecondary,
                     }}
                   >
                     {opt}
@@ -236,10 +217,8 @@ export default function PersonalDetails() {
           bottom: 0,
           left: 0,
           right: 0,
-          backgroundColor: LilyColors.ground,
-          borderTopWidth: 1,
-          borderTopColor: LilyColors.hairline,
-          paddingTop: 18,
+          backgroundColor: Lily2.ground,
+                    paddingTop: 18,
           paddingBottom: 30,
           paddingHorizontal: 22,
           alignItems: 'center',
@@ -255,22 +234,22 @@ export default function PersonalDetails() {
             borderRadius: 100,
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: !isFormValid
-              ? 'rgba(63,191,127,0.3)'
-              : LilyColors.accent,
+            backgroundColor: Lily2.cta,
+            opacity: isFormValid ? 1 : 0.3,
           }}
+          accessibilityRole="button"
+          accessibilityLabel="Continue"
         >
-          <Text style={{ fontSize: 16, fontFamily: LilyFonts.sansSemi, color: LilyColors.ground }}>
+          <Text style={{ fontSize: 15, fontFamily: LilyFonts.sansSemi, color: Lily2.ctaText }}>
             Continue
           </Text>
         </TouchableOpacity>
 
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <Text style={{ fontSize: 12 }}>🔒</Text>
           <Text
             style={{
               fontFamily: LilyFonts.sans,
-              color: LilyColors.textFaint,
+              color: Lily2.textGhost,
               fontSize: 12,
               flexShrink: 1,
             }}

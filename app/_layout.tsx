@@ -1,6 +1,6 @@
 import { ClerkLoaded, ClerkProvider } from "@clerk/clerk-expo";
 import { tokenCache } from "@clerk/clerk-expo/token-cache";
-import { InstrumentSerif_400Regular } from "@expo-google-fonts/instrument-serif";
+import { InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic } from "@expo-google-fonts/instrument-serif";
 import {
   PlusJakartaSans_400Regular,
   PlusJakartaSans_500Medium,
@@ -86,6 +86,7 @@ export default function RootLayout() {
     "LibreCaslonText-Regular": require("../assets/fonts/LibreCaslonText-Regular.ttf"),
     // Lily design system: Instrument Serif is her voice, Plus Jakarta Sans the interface.
     InstrumentSerif_400Regular,
+    InstrumentSerif_400Regular_Italic,
     PlusJakartaSans_400Regular,
     PlusJakartaSans_500Medium,
     PlusJakartaSans_600SemiBold,

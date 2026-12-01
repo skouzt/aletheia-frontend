@@ -79,6 +79,7 @@ export const LilyGradients = {
 export const LilyFonts = {
   /** Instrument Serif — Lily's voice. Display + her name only. */
   serif: 'InstrumentSerif_400Regular',
+  serifItalic: 'InstrumentSerif_400Regular_Italic',
   /** Plus Jakarta Sans — interface & body. */
   sans: 'PlusJakartaSans_400Regular',
   sansMedium: 'PlusJakartaSans_500Medium',
@@ -90,4 +91,33 @@ export const LilyFonts = {
 export const LilyLayout = {
   screenX: 20,
   headerTop: 56,
+} as const;
+
+/**
+ * v2 tokens — from design/lily-app/Lily App.dc.html. Neutral, warm-grey ramp
+ * on true black; mint only for what's live. New screens use these; the old
+ * green-tinted LilyColors stays until every screen has moved over.
+ */
+export const Lily2 = {
+  ground: '#000000',
+  surface: '#0B0B0B',
+  surfaceRaised: '#141414',
+  surfaceButton: '#161616',
+  surfacePressed: '#222222',
+  text: '#EDEDEA',
+  textSecondary: '#A3A3A0',
+  textMuted: '#8A8A87',
+  textFaint: '#737370',
+  textGhost: '#62625F',
+  textChip: '#CFCFCC',
+  accent: '#3FBF7F',
+  mint: '#9FD9B8',
+  cta: '#F1F0EA',
+  ctaPressed: '#FFFFFF',
+  ctaText: '#0A0A0A',
+  hairline: 'rgba(255,255,255,0.10)',
+  hairlineStrong: 'rgba(255,255,255,0.12)',
+  scrim: 'rgba(0,0,0,0.6)',
+  /** Warm haze drifting across the top of every screen. */
+  haze: 'rgba(236,214,190,0.07)',
 } as const;

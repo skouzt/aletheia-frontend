@@ -11,13 +11,17 @@
     "preview": {
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://degpsehogqaraaztvqol.supabase.co/functions/v1"
+        "EXPO_PUBLIC_API_URL": "https://degpsehogqaraaztvqol.supabase.co/functions/v1",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://degpsehogqaraaztvqol.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_KEY": "sb_publishable_a-FfNlVxwbWhl6_Rq4TBcQ_GpWobT13"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://degpsehogqaraaztvqol.supabase.co/functions/v1"
+        "EXPO_PUBLIC_API_URL": "https://degpsehogqaraaztvqol.supabase.co/functions/v1",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://degpsehogqaraaztvqol.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_KEY": "sb_publishable_a-FfNlVxwbWhl6_Rq4TBcQ_GpWobT13"
       }
     },
     "production-apk": {
@@ -27,7 +31,9 @@
         "gradleCommand": ":app:assembleRelease"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://degpsehogqaraaztvqol.supabase.co/functions/v1"
+        "EXPO_PUBLIC_API_URL": "https://degpsehogqaraaztvqol.supabase.co/functions/v1",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://degpsehogqaraaztvqol.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_KEY": "sb_publishable_a-FfNlVxwbWhl6_Rq4TBcQ_GpWobT13"
       }
     }
   },

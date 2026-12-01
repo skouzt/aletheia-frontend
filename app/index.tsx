@@ -3,7 +3,7 @@ import { BreathingDot } from "@/components/entry/parts";
 import { Lily2, LilyFonts } from "@/constants/lily";
 import { useCheckOnboarding } from "@/hooks/useCheckOnboarding";
 import { useSubscription } from "@/hooks/useSubscription";
-import { useAuth } from "@clerk/clerk-expo";
+import { useAuth } from "@/lib/auth";
 import { Redirect } from "expo-router";
 import { useEffect, useState } from "react";
 import { Linking, Text, View } from "react-native";

@@ -1,7 +1,8 @@
 import { BreathingDot, Haze, Rise } from '@/components/entry/parts';
 import { Thoughts } from '@/components/entry/Thoughts';
 import { Lily2, LilyFonts } from '@/constants/lily';
-import { useAuth, useSSO, useSignIn, useSignUp } from '@clerk/clerk-expo';
+import { useAuth } from '@/lib/auth';
+import { supabase } from '@/lib/supabase';
 import * as AuthSession from 'expo-auth-session';
 import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
@@ -32,14 +33,14 @@ export const useWarmUpBrowser = () => {
   }, []);
 };
 
+// Must be listed under Auth → URL Configuration → Redirect URLs in Supabase.
 const redirectUrl = AuthSession.makeRedirectUri({
   scheme: 'aletheia',
   path: 'auth',
 });
-void redirectUrl;
 
 const errMsg = (err: any, fallback = 'Something went wrong. Please try again.') =>
-  err?.errors?.[0]?.longMessage || err?.errors?.[0]?.message || fallback;
+  err?.message || fallback;
 
 function GoogleG() {
   return (
@@ -208,126 +209,59 @@ const MiraWelcomeScreen = () => {
   const [signInModalVisible, setSignInModalVisible] = useState(false);
   const [signUpModalVisible, setSignUpModalVisible] = useState(false);
 
-  // Sign In Logic
-  const { signIn, setActive: setSignInActive, isLoaded: signInLoaded } = useSignIn();
   const [emailAddress, setEmailAddress] = useState('');
   const [password, setPassword] = useState('');
-
-  // Sign Up Logic
-  const { isLoaded: signUpLoaded, signUp, setActive: setSignUpActive } = useSignUp();
   const [signUpEmail, setSignUpEmail] = useState('');
   const [signUpPassword, setSignUpPassword] = useState('');
   const [pendingVerification, setPendingVerification] = useState(false);
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
 
-  // SSO (Google)
-  const { startSSOFlow } = useSSO();
-
+  // Google: Supabase's hosted OAuth in an auth browser session, PKCE code back
+  // through the app's scheme. The session lands via onAuthStateChange, and the
+  // isSignedIn effect above routes on.
   const onGooglePress = React.useCallback(async () => {
+    setError('');
     try {
-      const { createdSessionId, signIn, signUp, setActive } = await startSSOFlow({
-        strategy: 'oauth_google',
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: redirectUrl, skipBrowserRedirect: true },
       });
-
-      if (createdSessionId && setActive) {
-        await setActive({ session: createdSessionId });
-        router.replace('/');
-        return;
-      }
-
-      if (signUp?.verifications?.externalAccount?.status === 'transferable') {
-        await signUp.create({ transfer: true });
-        await setActive?.({ session: signUp.createdSessionId });
-        router.replace('/');
-        return;
-      }
-
-      if (signIn?.firstFactorVerification?.status === 'transferable') {
-        await signIn.create({ transfer: true });
-        await setActive?.({ session: signIn.createdSessionId });
-        router.replace('/');
-        return;
-      }
+      if (error) throw error;
+      const result = await WebBrowser.openAuthSessionAsync(data.url, redirectUrl);
+      if (result.type !== 'success') return; // closed by the user
+      const params = new URL(result.url).searchParams;
+      const authCode = params.get('code');
+      if (!authCode) throw new Error(params.get('error_description') || 'Google sign-in did not finish.');
+      const { error: exErr } = await supabase.auth.exchangeCodeForSession(authCode);
+      if (exErr) throw exErr;
     } catch (err: any) {
       setError(errMsg(err));
-      console.error('❌ Google OAuth failed:', err);
-      console.error('Error details:', {
-        message: err.message,
-        errors: err.errors,
-        clerkError: err.clerkError,
-      });
+      console.error('Google sign-in failed:', err?.message);
     }
-  }, [startSSOFlow, router]);
+  }, []);
 
-  // Email Sign In
   const onSignInPress = async () => {
-    if (!signInLoaded) {
-      return;
-    }
-
     setError('');
-    try {
-      const signInAttempt = await signIn.create({
-        identifier: emailAddress,
-        password,
-      });
-
-      if (signInAttempt.status === 'complete') {
-        await setSignInActive({ session: signInAttempt.createdSessionId });
-        router.replace('/');
-      } else {
-        setError('Sign in could not be completed. Please try again.');
-      }
-    } catch (err) {
-      setError(errMsg(err));
-      console.error('Sign in error:', err);
-    }
+    const { error } = await supabase.auth.signInWithPassword({ email: emailAddress.trim(), password });
+    if (error) setError(errMsg(error));
   };
 
-  // Email/Password Sign Up
+  // With "Confirm email" on, signUp returns no session and emails a code
+  // (the Confirm signup template must contain {{ .Token }}).
   const onSignUpPress = async () => {
-    if (!signUpLoaded) {
-      return;
-    }
-
     setError('');
-    try {
-      await signUp.create({
-        emailAddress: signUpEmail,
-        password: signUpPassword,
-      });
-
-      await signUp.prepareEmailAddressVerification({ strategy: 'email_code' });
-      setPendingVerification(true);
-    } catch (err: any) {
-      console.error('Sign up error:', JSON.stringify(err, null, 2));
-      setError(errMsg(err));
-    }
+    const { data, error } = await supabase.auth.signUp({ email: signUpEmail.trim(), password: signUpPassword });
+    if (error) return setError(errMsg(error));
+    if (!data.session) setPendingVerification(true);
   };
 
-  // Email Verification
   const onVerifyPress = async () => {
-    if (!signUpLoaded) {
-      return;
-    }
-
     setError('');
-    try {
-      const signUpAttempt = await signUp.attemptEmailAddressVerification({ code });
-
-      if (signUpAttempt.status === 'complete') {
-        await setSignUpActive({ session: signUpAttempt.createdSessionId });
-
-        setSignUpModalVisible(false);
-        setPendingVerification(false);
-        router.replace('/');
-      } else {
-        setError('Verification is not complete yet. Check the code and try again.');
-      }
-    } catch (err: any) {
-      setError(errMsg(err));
-    }
+    const { error } = await supabase.auth.verifyOtp({ email: signUpEmail.trim(), token: code.trim(), type: 'signup' });
+    if (error) return setError(errMsg(error));
+    setSignUpModalVisible(false);
+    setPendingVerification(false);
   };
 
   const openSheet = (kind: 'in' | 'up') => {

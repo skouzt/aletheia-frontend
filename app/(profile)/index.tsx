@@ -1,6 +1,6 @@
 import { CloseX } from '@/components/lily/ui';
 import { Lily2, LilyFonts } from '@/constants/lily';
-import { useAuth } from '@clerk/clerk-expo';
+import { useAuth } from '@/lib/auth';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';

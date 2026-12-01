@@ -1,7 +1,7 @@
 import { Lily2, LilyFonts } from '@/constants/lily';
 import { checkSubscriptionWithRetry } from '@/hooks/subscriptionActivation';
 import { useSubscription } from '@/hooks/useSubscription';
-import { useAuth } from '@clerk/clerk-expo';
+import { useAuth } from '@/lib/auth';
 import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { ActivityIndicator, Alert, Text, View } from 'react-native';

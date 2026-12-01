@@ -12,7 +12,7 @@ import {
   sendMessage,
 } from '@/services/lilyChat';
 import { markSummariesStale } from '@/state/summariesFreshness';
-import { useAuth, useUser } from '@clerk/clerk-expo';
+import { useAuth, useUser } from '@/lib/auth';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useFocusEffect, useRouter } from 'expo-router';

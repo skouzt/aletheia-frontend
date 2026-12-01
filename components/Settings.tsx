@@ -11,7 +11,7 @@ import {
 import { useSubscription } from '@/hooks/useSubscription';
 import { usePersonalization } from '@/hooks/usePersonalization';
 import { clearCache } from '@/state/personalization';
-import { useAuth, useClerk, useUser } from '@clerk/clerk-expo';
+import { useAuth, useUser } from '@/lib/auth';
 import Constants from 'expo-constants';
 import * as Linking from 'expo-linking';
 import {
@@ -123,8 +123,7 @@ function SettingsRow({ row }: { row: Row }) {
 
 
 export default function SettingsScreen() {
-  const { signOut } = useClerk();
-  const { userId, getToken } = useAuth();
+  const { userId, getToken, signOut } = useAuth();
   const router = useRouter();
   const { user } = useUser();
   const topPad = useMenuClearance();

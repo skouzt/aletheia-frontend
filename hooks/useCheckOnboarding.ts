@@ -1,4 +1,4 @@
-import { useAuth } from '@clerk/clerk-expo';
+import { useAuth } from '@/lib/auth';
 import { useCallback, useEffect, useRef } from 'react';
 
 import { trackOnboardingCheckUnreachable } from '@/services/analytics';

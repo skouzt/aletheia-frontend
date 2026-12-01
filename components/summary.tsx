@@ -1,6 +1,6 @@
 import { CARD_BG, DisplayTitle, Rise, useMenuClearance } from '@/components/space/ui';
 import { Lily2, LilyFonts } from '@/constants/lily';
-import { useAuth } from '@clerk/clerk-expo';
+import { useAuth } from '@/lib/auth';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { markSummariesFresh, shouldRevalidate } from '@/state/summariesFreshness';
 import { format } from 'date-fns';

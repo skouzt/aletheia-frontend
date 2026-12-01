@@ -1,4 +1,4 @@
-import { useAuth, useUser } from "@clerk/clerk-expo";
+import { useAuth, useUser } from "@/lib/auth";
 import * as Haptics from "expo-haptics";
 import { useState } from "react";
 import { useOnboardingStatus } from "../state/onboardingStatus";

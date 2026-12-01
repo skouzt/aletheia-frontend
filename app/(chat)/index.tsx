@@ -1,5 +1,5 @@
 import LilyChatScreen from '@/components/lily/LilyChatScreen';
-import { useAuth } from '@clerk/clerk-expo';
+import { useAuth } from '@/lib/auth';
 import { Redirect } from 'expo-router';
 import { ActivityIndicator, View } from 'react-native';
 

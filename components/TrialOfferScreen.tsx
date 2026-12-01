@@ -3,7 +3,7 @@ import { Lily2, LilyFonts } from '@/constants/lily';
 import { API_URL } from '@/config/api';
 import { BillingInterval } from '@/constants/pricing';
 import { usePricing } from '@/hooks/usePricing';
-import { useAuth } from '@clerk/clerk-expo';
+import { useAuth } from '@/lib/auth';
 import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';

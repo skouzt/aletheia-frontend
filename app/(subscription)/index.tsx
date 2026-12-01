@@ -1,7 +1,7 @@
 import { Caption, Card, Footnote, NavBar, PillButton, Rise } from '@/components/space/ui';
 import { Lily2, LilyFonts } from '@/constants/lily';
 import { useSubscription } from '@/hooks/useSubscription';
-import { useAuth } from '@clerk/clerk-expo';
+import { useAuth } from '@/lib/auth';
 import * as Linking from 'expo-linking';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';

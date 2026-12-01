@@ -1,5 +1,4 @@
-import { ClerkLoaded, ClerkProvider } from "@clerk/clerk-expo";
-import { tokenCache } from "@clerk/clerk-expo/token-cache";
+import { AuthProvider } from "@/lib/auth";
 import { InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic } from "@expo-google-fonts/instrument-serif";
 import {
   PlusJakartaSans_400Regular,
@@ -30,8 +29,8 @@ WebBrowser.maybeCompleteAuthSession();
 
 SplashScreen.preventAutoHideAsync();
 
-// Registration needs Clerk's session, so it cannot run in RootLayout — that
-// component renders the provider and sits outside it. A leaf inside ClerkLoaded
+// Registration needs the auth session, so it cannot run in RootLayout — that
+// component renders the provider and sits outside it. A leaf inside AuthProvider
 // is the first place the hook can see whether anyone is signed in.
 function PushRegistration() {
   usePushRegistration();
@@ -47,7 +46,7 @@ function PushRegistration() {
  * land. Checking inside each destination only bounced people back out after
  * they had already arrived.
  *
- * Lives here rather than in RootLayout because the hook needs Clerk's session,
+ * Lives here rather than in RootLayout because the hook needs the auth session,
  * and RootLayout renders the provider it would have to be inside.
  */
 function RootNavigator() {
@@ -118,21 +117,12 @@ export default function RootLayout() {
 
   if (!fontsLoaded) return null;
 
-  const publishableKey = process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY!;
-  if (!publishableKey) {
-    throw new Error("Missing EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY");
-    
-  }
-
-
   return (
-    <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
-      <ClerkLoaded>
-        <PushRegistration />
-        <SafeAreaProvider>
-          <RootNavigator />
-        </SafeAreaProvider>
-      </ClerkLoaded>
-    </ClerkProvider>
+    <AuthProvider>
+      <PushRegistration />
+      <SafeAreaProvider>
+        <RootNavigator />
+      </SafeAreaProvider>
+    </AuthProvider>
   );
 }

@@ -5,7 +5,7 @@ import {
   pricingForCountry,
 } from '@/constants/pricing.generated';
 import { BillingInterval, priceFor } from '@/constants/pricing';
-import { useAuth } from '@clerk/clerk-expo';
+import { useAuth } from '@/lib/auth';
 import * as Localization from 'expo-localization';
 import { useEffect, useMemo, useRef, useState } from 'react';
 

@@ -1,6 +1,6 @@
 import { ConnectionRetry } from "@/components/ConnectionRetry";
 import { useCheckOnboarding } from "@/hooks/useCheckOnboarding";
-import { useAuth } from "@clerk/clerk-expo";
+import { useAuth } from "@/lib/auth";
 import { Redirect, Stack } from "expo-router";
 import { ActivityIndicator, View } from "react-native";
 

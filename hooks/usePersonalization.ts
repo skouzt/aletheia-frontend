@@ -25,7 +25,7 @@ import {
   normalise,
   saveCache,
 } from '@/state/personalization';
-import { useAuth } from '@clerk/clerk-expo';
+import { useAuth } from '@/lib/auth';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 type Listener = (value: Personalization) => void;

@@ -1,4 +1,4 @@
-import { useAuth } from "@clerk/clerk-expo";
+import { useAuth } from "@/lib/auth";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 /** Lily sells unlimited conversations, billed monthly or yearly. No metering. */

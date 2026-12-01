@@ -27,6 +27,11 @@ a{color:#EDEDEA;text-decoration:none}a:hover{color:#FFFFFF}
 @keyframes lToast{0%{opacity:0;transform:translate(-50%,10px)}12%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,6px)}}
 @keyframes lDraw{from{stroke-dashoffset:520}to{stroke-dashoffset:0}}
 @keyframes lBreathe{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.35);opacity:1}}
+@keyframes wTangle{0%{stroke-dashoffset:1400;opacity:0}8%{opacity:.85}45%{stroke-dashoffset:0;opacity:.85}62%{opacity:0;stroke-dashoffset:0}100%{opacity:0;stroke-dashoffset:0}}
+@keyframes wCalm{0%,50%{stroke-dashoffset:520;opacity:0}56%{opacity:.7}78%{stroke-dashoffset:0;opacity:.7}94%{opacity:.7}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes wDrift{0%{opacity:0;transform:translate(0,70px);filter:blur(6px)}18%{opacity:var(--o);filter:blur(0)}60%{opacity:var(--o);filter:blur(0)}82%{opacity:0;transform:translate(-14px,-80px);filter:blur(5px)}100%{opacity:0;transform:translate(-14px,-80px)}}
+@keyframes wWhisper{0%{opacity:0;transform:translateY(6px);filter:blur(4px)}18%,78%{opacity:1;transform:none;filter:blur(0)}100%{opacity:0;transform:translateY(-4px);filter:blur(3px)}}
+@keyframes lHaze{0%,100%{transform:translateX(-6%) scale(1)}50%{transform:translateX(6%) scale(1.08)}}
 @keyframes lCaret{0%,100%{opacity:1}50%{opacity:0}}
 @keyframes obScrawl{0%{stroke-dashoffset:1400;opacity:0}6%{opacity:.9}52%{stroke-dashoffset:0;opacity:.9}66%{opacity:.75}100%{stroke-dashoffset:-1400;opacity:0}}
 @keyframes obJitter{0%,100%{transform:translate(0,0)}25%{transform:translate(.9px,-.7px)}55%{transform:translate(-.8px,.8px)}80%{transform:translate(.6px,.5px)}}
@@ -37,119 +42,57 @@ a{color:#EDEDEA;text-decoration:none}a:hover{color:#FFFFFF}
 </style></helmet>
 
 <div style="min-height:100dvh;width:100%;background:#000;display:flex;align-items:center;justify-content:center;font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#EDEDEA">
-<div style="position:relative;width:100%;max-width:440px;height:{{ shellH }};border-radius:{{ shellR }};border:{{ shellBorder }};overflow:hidden;background:#000">
-
-<sc-if value="{{ isOb }}" hint-placeholder-val="{{ false }}">
-<div onTouchStart="{{ obTouchStart }}" onTouchEnd="{{ obTouchEnd }}" style="position:absolute;inset:0;display:flex;flex-direction:column;animation:lScreen .5s cubic-bezier(.22,.9,.3,1) both">
-  <div style="flex:none;padding:calc(env(safe-area-inset-top,0px) + 18px) 22px 0;display:flex;justify-content:space-between;align-items:center;min-height:48px">
-    <div style="display:flex;gap:6px">
-      <span style="height:3px;border-radius:3px;transition:width .5s cubic-bezier(.22,.9,.3,1),background .4s;width:{{ seg0W }};background:{{ seg0C }}"></span>
-      <span style="height:3px;border-radius:3px;transition:width .5s cubic-bezier(.22,.9,.3,1),background .4s;width:{{ seg1W }};background:{{ seg1C }}"></span>
-      <span style="height:3px;border-radius:3px;transition:width .5s cubic-bezier(.22,.9,.3,1),background .4s;width:{{ seg2W }};background:{{ seg2C }}"></span>
-    </div>
-    <sc-if value="{{ obNotLast }}" hint-placeholder-val="{{ true }}">
-      <div onClick="{{ obSkip }}" style="font-size:13px;color:#737370;cursor:pointer;padding:8px 2px;transition:color .2s" style-hover="color:#EDEDEA">Skip</div>
-    </sc-if>
-  </div>
-
-  <sc-if value="{{ ob0 }}" hint-placeholder-val="{{ true }}">
-    <div style="flex:1;display:flex;flex-direction:column;min-height:0;animation:lScreen .6s cubic-bezier(.22,.9,.3,1) both">
-      <div style="flex:1;display:flex;align-items:center;justify-content:center;min-height:0;overflow:hidden;padding:12px 0">
-        <div style="position:relative;height:100%;max-height:300px;aspect-ratio:1;max-width:100%;display:flex;align-items:center;justify-content:center">
-          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;animation:obJitter 3.4s ease-in-out infinite">
-            <svg viewBox="0 0 300 150" fill="none" style="overflow:visible;width:100%;height:auto;aspect-ratio:2">
-              <path d="M2 78c22-2 44-3 62-2 4-16 16-26 30-24 10 2 14 12 10 20 14-10 30-32 44-40 12-7 22-2 22 12 0 20-20 44-40 56-14 8-30 8-40 0-12-9-12-26 0-36 10-8 26-10 38-4 16 8 26 26 24 42-2 18-18 30-32 26-12-4-16-20-8-32 10-14 30-22 46-20 16 2 26 14 26 28 0 10-6 18-14 18-10 0-16-10-14-22 4-18 20-32 36-32 10 0 18 6 22 12 16 0 46 1 66 2" stroke="#3FBF7F" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="1400" style="animation:obScrawl 13s cubic-bezier(.4,0,.5,1) infinite"></path>
-            </svg>
-          </div>
-          <div style="position:absolute;left:-2%;top:11%;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:clamp(13px,2.6vh,17px);color:rgba(237,237,234,.72);white-space:nowrap;--fx:88px;--fy:78px;animation:obPull 10s ease-in-out infinite">I don’t know…</div>
-          <div style="position:absolute;right:-2%;top:56%;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:clamp(13px,2.6vh,17px);color:rgba(237,237,234,.72);white-space:nowrap;--fx:-96px;--fy:-42px;animation:obPull 10s ease-in-out 3.3s infinite">It’s been a lot.</div>
-          <div style="position:absolute;left:6%;bottom:4%;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:clamp(13px,2.6vh,17px);color:rgba(237,237,234,.72);white-space:nowrap;--fx:58px;--fy:-92px;animation:obPull 10s ease-in-out 6.6s infinite">Can I tell you something?</div>
-        </div>
-      </div>
-      <div style="flex:none;padding:0 30px;text-align:center">
-        <div style="font-family:'Instrument Serif',Georgia,serif;font-size:clamp(26px,5.2vh,35px);line-height:1.15;text-wrap:balance">You don’t have to have the words.</div>
-        <div style="font-size:14.5px;line-height:1.6;color:#A3A3A0;margin-top:12px;text-wrap:pretty">Start wherever you are. Lily will meet you there.</div>
-        <div style="font-size:12px;color:#62625F;margin-top:18px">Your thoughts don’t have to be perfect.</div>
-      </div>
-    </div>
-  </sc-if>
-
-  <sc-if value="{{ ob1 }}" hint-placeholder-val="{{ false }}">
-    <div style="flex:1;display:flex;flex-direction:column;min-height:0;animation:lScreen .6s cubic-bezier(.22,.9,.3,1) both">
-      <div style="flex:1;display:flex;align-items:center;justify-content:center;min-height:0;overflow:hidden;padding:12px 0">
-        <div style="position:relative;height:100%;max-height:300px;aspect-ratio:1;max-width:100%;display:flex;align-items:center;justify-content:center">
-          <img src="../../assets/images/Brain.gif" alt="" style="width:70%;height:70%;object-fit:contain;mix-blend-mode:screen;filter:invert(1) grayscale(1) brightness(.9) contrast(1.1) sepia(1) hue-rotate(96deg) saturate(1.6);opacity:.9"></img>
-          <div style="position:absolute;left:-6%;top:5%;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:clamp(13px,2.5vh,16.5px);color:rgba(237,237,234,.7);white-space:nowrap;--fx:80px;--fy:74px;animation:obPull 12s ease-in-out infinite">That thing at work…</div>
-          <div style="position:absolute;right:-6%;top:64%;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:clamp(13px,2.5vh,16.5px);color:rgba(237,237,234,.7);white-space:nowrap;--fx:-88px;--fy:-56px;animation:obPull 12s ease-in-out 4s infinite">You mentioned Sunday…</div>
-          <div style="position:absolute;left:-2%;bottom:-2%;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:clamp(13px,2.5vh,16.5px);color:rgba(237,237,234,.7);white-space:nowrap;--fx:66px;--fy:-88px;animation:obPull 12s ease-in-out 8s infinite">You wanted to feel less overwhelmed.</div>
-        </div>
-      </div>
-      <div style="flex:none;padding:0 30px;text-align:center">
-        <div style="font-family:'Instrument Serif',Georgia,serif;font-size:clamp(26px,5.2vh,35px);line-height:1.15;text-wrap:balance">You can come back to the conversation.</div>
-        <div style="font-size:14.5px;line-height:1.6;color:#A3A3A0;margin-top:12px;text-wrap:pretty">Lily remembers what matters, so you don’t have to start from zero.</div>
-        <div style="font-size:12px;color:#62625F;margin-top:18px">You choose what stays and what fades.</div>
-      </div>
-    </div>
-  </sc-if>
-
-  <sc-if value="{{ ob2 }}" hint-placeholder-val="{{ false }}">
-    <div style="flex:1;display:flex;flex-direction:column;min-height:0;animation:lScreen .6s cubic-bezier(.22,.9,.3,1) both">
-      <div style="flex:1;display:flex;align-items:center;justify-content:center;min-height:0;overflow:hidden;padding:12px 0">
-        <div style="position:relative;height:100%;max-height:300px;aspect-ratio:1;max-width:100%;overflow:hidden">
-          <div style="position:absolute;inset:0;animation:obTide 26s ease-in-out infinite">
-            <svg viewBox="0 0 300 300" fill="none" style="width:100%;height:100%">
-              <g stroke-width="1.1" stroke-linecap="round" fill="none">
-                <path d="M-20 118c40-16 80 16 120 0s80-32 120-16 80 16 120 0" stroke="#EDEDEA" opacity=".14" style="animation:obSwell 13s ease-in-out infinite"></path>
-                <path d="M-20 150c40-14 80 14 120 0s80-28 120-14 80 14 120 0" stroke="#3FBF7F" opacity=".55" style="animation:obSwell 13s ease-in-out 1.6s infinite"></path>
-                <path d="M-20 182c40-12 80 12 120 0s80-26 120-12 80 12 120 0" stroke="#EDEDEA" opacity=".22" style="animation:obSwell 13s ease-in-out 3.2s infinite"></path>
-                <path d="M-20 212c40-10 80 10 120 0s80-22 120-10 80 10 120 0" stroke="#EDEDEA" opacity=".12" style="animation:obSwell 13s ease-in-out 4.8s infinite"></path>
-              </g>
-            </svg>
-          </div>
-          <div style="position:absolute;top:8%;left:0;right:0;text-align:center;font-family:'Instrument Serif',Georgia,serif;font-size:20px;color:#EDEDEA;animation:obWord 2.4s ease .8s both">Talk.</div>
-          <div style="position:absolute;top:44%;right:6%;font-family:'Instrument Serif',Georgia,serif;font-size:20px;color:#EDEDEA;animation:obWord 2.4s ease 1.8s both">Reflect.</div>
-          <div style="position:absolute;bottom:10%;left:0;right:0;text-align:center;font-family:'Instrument Serif',Georgia,serif;font-size:20px;color:#EDEDEA;animation:obWord 2.4s ease 2.8s both">Grow.</div>
-        </div>
-      </div>
-      <div style="flex:none;padding:0 30px;text-align:center">
-        <div style="font-family:'Instrument Serif',Georgia,serif;font-size:clamp(26px,5vh,34px);line-height:1.15;text-wrap:balance">A space where you can be completely yourself.</div>
-        <div style="font-size:14.5px;line-height:1.6;color:#A3A3A0;margin-top:12px;text-wrap:pretty">No judgment. No performance. Just a place to think, talk, and be heard.</div>
-      </div>
-    </div>
-  </sc-if>
-
-  <div style="flex:none;padding:min(26px,3vh) 24px calc(env(safe-area-inset-bottom,0px) + min(26px,3vh))">
-    <sc-if value="{{ obNotLast }}" hint-placeholder-val="{{ true }}">
-      <div onClick="{{ obNext }}" style="display:flex;align-items:center;justify-content:center;gap:10px;height:54px;border-radius:100px;border:1px solid rgba(255,255,255,.12);font-size:15px;font-weight:600;color:#EDEDEA;cursor:pointer;transition:background .2s,transform .15s" style-hover="background:rgba(255,255,255,.05)" style-active="transform:scale(.98)">
-        <span>Continue</span>
-        <svg width="17" height="9" viewBox="0 0 18 9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4.5h15m0 0l-4-3.5m4 3.5l-4 3.5"></path></svg>
-      </div>
-    </sc-if>
-    <sc-if value="{{ obLast }}" hint-placeholder-val="{{ false }}">
-      <div onClick="{{ obDone }}" style="display:flex;align-items:center;justify-content:center;gap:10px;height:54px;border-radius:100px;background:#F1F0EA;color:#0A0A0A;font-size:15px;font-weight:600;cursor:pointer;animation:lPop .35s ease both;transition:transform .15s,background .2s" style-hover="background:#FFFFFF" style-active="transform:scale(.98)">
-        <span>Begin with Lily</span>
-        <svg width="17" height="9" viewBox="0 0 18 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4.5h15m0 0l-4-3.5m4 3.5l-4 3.5"></path></svg>
-      </div>
-      <div style="text-align:center;font-size:12px;color:#62625F;margin-top:12px">You can always change how Lily talks to you.</div>
-    </sc-if>
-  </div>
-</div>
-</sc-if>
+<div style="position:relative;flex:none;width:{{ boxW }};height:{{ boxH }}">
+<div style="position:absolute;left:0;top:0;width:{{ shellW }};height:{{ shellH }};transform:{{ shellScale }};transform-origin:0 0;border-radius:{{ shellR }};border:{{ shellBorder }};overflow:hidden;background:#000">
+<div style="position:absolute;inset:0;z-index:50;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E&quot;)"></div>
+<div style="position:absolute;left:-30%;right:-30%;top:-260px;height:460px;z-index:0;pointer-events:none;border-radius:50%;background:radial-gradient(closest-side,rgba(236,214,190,.07),rgba(236,214,190,0));animation:lHaze 14s ease-in-out infinite"></div>
 
 <sc-if value="{{ isWelcome }}" hint-placeholder-val="{{ false }}">
-<div style="position:absolute;inset:0;display:flex;flex-direction:column;animation:lScreen .5s cubic-bezier(.22,.9,.3,1) both">
-  <div style="flex:none;padding:calc(env(safe-area-inset-top,0px) + min(64px,6vh)) 30px 0;text-align:center">
-    <div style="font-family:'Instrument Serif',Georgia,serif;font-size:clamp(28px,5.8vh,40px);line-height:1.1;text-wrap:balance;animation:lRise .7s ease .1s both">Whenever you’re ready, I’m here.</div>
-    <div style="font-size:14.5px;line-height:1.6;color:#A3A3A0;margin-top:12px;text-wrap:pretty;animation:lRise .7s ease .25s both">Take your time. Nothing here needs to be figured out first.</div>
+<div style="position:absolute;inset:0;display:flex;flex-direction:column;animation:lFade .8s ease both">
+  <div style="flex:none;padding:calc(env(safe-area-inset-top,0px) + 22px) 26px 0;display:flex;align-items:center;justify-content:space-between">
+    <span style="font-family:'Instrument Serif',Georgia,serif;font-size:24px;letter-spacing:.2px">Lily</span>
+    <span style="display:flex;align-items:center;gap:7px;font-size:11.5px;color:#737370">
+      <span style="width:6px;height:6px;border-radius:50%;background:#3FBF7F;animation:lBreathe 3.6s ease-in-out infinite"></span>
+      <span>Here, whenever</span>
+    </span>
   </div>
-  <div style="flex:1;display:flex;align-items:center;justify-content:center;min-height:0;overflow:hidden;padding:12px 0">
-    <img src="../../assets/images/Helping.gif" alt="" style="width:auto;height:min(190px,100%);aspect-ratio:1;object-fit:contain;filter:grayscale(1) brightness(.95) contrast(1.05) sepia(1) hue-rotate(96deg) saturate(1.5);animation:lRise .8s ease .35s both"></img>
+
+  <div style="flex:1;min-height:0;position:relative;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 22%,#000 70%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0%,#000 22%,#000 70%,transparent 100%)">
+    <div style="position:absolute;inset:0 -10%">
+      <div style="position:absolute;left:6%;top:8%;white-space:nowrap;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:22px;color:#EDEDEA;--o:0.5;animation:wDrift 22s linear .0s infinite">I don’t even know where to start</div>
+      <div style="position:absolute;left:54%;top:18%;white-space:nowrap;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:17px;color:#EDEDEA;--o:0.38;animation:wDrift 22s linear -2.2s infinite">it’s been a lot lately</div>
+      <div style="position:absolute;left:14%;top:30%;white-space:nowrap;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:26px;color:#EDEDEA;--o:0.62;animation:wDrift 22s linear -4.4s infinite">why do I always do this</div>
+      <div style="position:absolute;left:60%;top:42%;white-space:nowrap;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:19px;color:#9FD9B8;--o:0.7;animation:wDrift 22s linear -6.6s infinite">can I just vent</div>
+      <div style="position:absolute;left:8%;top:52%;white-space:nowrap;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:16px;color:#EDEDEA;--o:0.32;animation:wDrift 22s linear -8.8s infinite">2am again</div>
+      <div style="position:absolute;left:34%;top:62%;white-space:nowrap;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:23px;color:#EDEDEA;--o:0.5;animation:wDrift 22s linear -11s infinite">I miss how things were</div>
+      <div style="position:absolute;left:64%;top:72%;white-space:nowrap;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:17px;color:#EDEDEA;--o:0.36;animation:wDrift 22s linear -13.2s infinite">nobody gets it</div>
+      <div style="position:absolute;left:10%;top:80%;white-space:nowrap;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:20px;color:#EDEDEA;--o:0.48;animation:wDrift 22s linear -15.4s infinite">something happened today</div>
+      <div style="position:absolute;left:46%;top:88%;white-space:nowrap;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:18px;color:#9FD9B8;--o:0.55;animation:wDrift 22s linear -17.6s infinite">am I overthinking</div>
+      <div style="position:absolute;left:70%;top:4%;white-space:nowrap;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:15px;color:#EDEDEA;--o:0.3;animation:wDrift 22s linear -19.8s infinite">I’m tired</div>
+    </div>
   </div>
-  <div style="flex:none;padding:0 24px calc(env(safe-area-inset-bottom,0px) + 26px)">
-    <div style="text-align:center;font-size:12px;color:#737370;padding-bottom:18px">Private by design · You control what Lily remembers</div>
-    <div onClick="{{ goPlan }}" style="height:54px;border-radius:100px;background:#F1F0EA;color:#0A0A0A;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;letter-spacing:1.4px;cursor:pointer;transition:transform .15s,background .2s" style-hover="background:#FFFFFF" style-active="transform:scale(.98)">SIGN UP</div>
-    <div onClick="{{ logIn }}" style="margin-top:10px;height:54px;border-radius:100px;border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;letter-spacing:1.4px;color:#EDEDEA;cursor:pointer;transition:transform .15s,background .2s" style-hover="background:rgba(255,255,255,.05)" style-active="transform:scale(.98)">LOG IN</div>
-    <div style="text-align:center;font-size:11.5px;line-height:1.55;color:#62625F;margin-top:14px;padding:0 10px;text-wrap:pretty">Lily is an AI companion, not a therapist or crisis service. By continuing you agree to our <a style="color:#A3A3A0;text-decoration:underline;text-underline-offset:2px">Terms</a> and <a style="color:#A3A3A0;text-decoration:underline;text-underline-offset:2px">Privacy Policy</a>.</div>
+
+  <div style="flex:none;padding:0 28px">
+    <div style="font-family:'Instrument Serif',Georgia,serif;font-size:44px;line-height:1.04;letter-spacing:-.4px;animation:lRise .9s cubic-bezier(.22,.9,.3,1) .2s both">Whenever you’re ready,</div>
+    <div style="font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:44px;line-height:1.08;letter-spacing:-.4px;color:#9FD9B8;animation:lRise .9s cubic-bezier(.22,.9,.3,1) .45s both">I’m here.</div>
+    <div style="font-size:14.5px;line-height:1.55;color:#8A8A87;margin-top:14px;max-width:300px;text-wrap:pretty;animation:lRise .9s ease .6s both">Say it messy. Lily will listen.</div>
+  </div>
+
+  <div style="flex:none;padding:26px 24px calc(env(safe-area-inset-bottom,0px) + 22px);animation:lRise .8s ease .7s both">
+    <div onClick="{{ goPlan }}" style="height:54px;border-radius:100px;background:#F1F0EA;color:#0A0A0A;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 24px;font-size:15px;font-weight:600;cursor:pointer;transition:transform .15s,background .2s" style-hover="background:#FFFFFF" style-active="transform:scale(.98)">
+      <span>Start talking</span>
+      <span style="width:40px;height:40px;border-radius:50%;background:#0A0A0A;display:flex;align-items:center;justify-content:center">
+        <svg width="16" height="9" viewBox="0 0 18 9" fill="none" stroke="#F1F0EA" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4.5h15m0 0l-4-3.5m4 3.5l-4 3.5"></path></svg>
+      </span>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:16px;font-size:14px;color:#8A8A87">
+      <span>Been here before?</span>
+      <span onClick="{{ logIn }}" style="color:#EDEDEA;font-weight:600;cursor:pointer;padding:4px 2px;border-bottom:1px solid rgba(237,237,234,.3);transition:border-color .2s" style-hover="border-color:#EDEDEA">Log in</span>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:18px;font-size:11.5px;color:#52524F">
+      <svg width="9" height="11" viewBox="0 0 12 14" fill="none" stroke="#52524F" stroke-width="1.4"><rect x="1.5" y="6" width="9" height="7" rx="1.6"></rect><path d="M3.5 6V4a2.5 2.5 0 0 1 5 0v2"></path></svg>
+      <span>Private by design · Not a crisis service · <a style="color:#737370;text-decoration:underline;text-underline-offset:2px">Terms</a></span>
+    </div>
   </div>
 </div>
 </sc-if>
@@ -170,7 +113,7 @@ a{color:#EDEDEA;text-decoration:none}a:hover{color:#FFFFFF}
           <sc-if value="{{ s.line }}" hint-placeholder-val="{{ true }}">
             <div style="position:absolute;left:17px;top:38px;bottom:2px;width:1px;background:rgba(255,255,255,.12)"></div>
           </sc-if>
-          <div style="width:36px;height:36px;flex:none;border-radius:50%;background:#161616;border:1px solid rgba(255,255,255,.09);display:flex;align-items:center;justify-content:center;font-size:14px;filter:grayscale(1)">{{ s.icon }}</div>
+          <div style="width:36px;height:36px;flex:none;border-radius:50%;background:#161616;border:1px solid rgba(255,255,255,.09);display:flex;align-items:center;justify-content:center;font-size:14px">{{ s.icon }}</div>
           <div style="flex:1;padding-top:3px">
             <div style="font-size:15px;font-weight:600;color:#EDEDEA">{{ s.title }}</div>
             <div style="font-size:14px;line-height:1.55;color:#A3A3A0;margin-top:4px;text-wrap:pretty">{{ s.body }}</div>
@@ -210,98 +153,86 @@ a{color:#EDEDEA;text-decoration:none}a:hover{color:#FFFFFF}
     </div>
     <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px">
       <div style="font-family:'Instrument Serif',Georgia,serif;font-size:21px;line-height:1">Lily</div>
-      <div style="display:flex;align-items:center;gap:6px">
-        <span style="position:relative;width:6px;height:6px;display:inline-flex">
-          <span style="position:absolute;inset:0;border-radius:50%;background:#3FBF7F;animation:lBreathe 3.6s ease-in-out infinite"></span>
-        </span>
-        <span style="font-size:11.5px;color:#737370">{{ statusText }}</span>
-      </div>
     </div>
     <div onClick="{{ newChat }}" style="width:40px;height:40px;flex:none;border-radius:50%;background:#161616;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,transform .15s" style-hover="background:#222" style-active="transform:scale(.92)">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EDEDEA" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.7c0 4.5-3.9 8.1-8.7 8.1a9.6 9.6 0 0 1-3-.5L4 20.6l1.5-3.6a7.8 7.8 0 0 1-1.7-4.8C3.8 7.7 7.7 4 12.5 4"></path><path d="M17.5 3.5v6M20.5 6.5h-6"></path></svg>
     </div>
   </div>
 
-  <div ref="{{ scrollRef }}" style="flex:1;overflow-y:auto;padding:8px 16px 14px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth">
-    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0 8px">
-      <div style="font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:#62625F">Today</div>
-      <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:#52524F">
-        <svg width="10" height="11" viewBox="0 0 12 14" fill="none" stroke="#52524F" stroke-width="1.4"><rect x="1.5" y="6" width="9" height="7" rx="1.6"></rect><path d="M3.5 6V4a2.5 2.5 0 0 1 5 0v2"></path></svg>
-        <span>Private · only you and Lily</span>
-      </div>
-    </div>
-
-    <sc-for list="{{ messages }}" as="m" hint-placeholder-count="3">
-      <sc-if value="{{ m.isLily }}" hint-placeholder-val="{{ true }}">
-        <div style="display:flex;justify-content:flex-start;animation:lRise .45s cubic-bezier(.22,.9,.3,1) both">
-          <div style="max-width:84%">
-            <div style="font-size:15.5px;line-height:1.6;color:#EDEDEA;padding:4px 4px;text-wrap:pretty;white-space:pre-wrap">{{ m.shown }}<sc-if value="{{ m.revealing }}" hint-placeholder-val="{{ false }}"><span style="display:inline-block;width:7px;height:15px;margin-left:2px;vertical-align:-2px;border-radius:2px;background:#EDEDEA;animation:lCaret 1s steps(1) infinite"></span></sc-if></div>
-          </div>
-        </div>
-      </sc-if>
-      <sc-if value="{{ m.isUser }}" hint-placeholder-val="{{ false }}">
-        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;animation:lRise .4s cubic-bezier(.22,.9,.3,1) both">
-          <sc-if value="{{ m.hasImg }}" hint-placeholder-val="{{ false }}">
-            <img src="{{ m.img }}" alt="Shared photo" style="max-width:62%;max-height:240px;border-radius:20px;object-fit:cover;border:1px solid rgba(255,255,255,.07)"></img>
-          </sc-if>
-          <sc-if value="{{ m.hasText }}" hint-placeholder-val="{{ true }}">
-            <div style="max-width:80%;background:#1C1C1C;border-radius:22px 22px 6px 22px;padding:11px 16px;font-size:15.5px;line-height:1.55;color:#EDEDEA;text-wrap:pretty;white-space:pre-wrap">{{ m.text }}</div>
-          </sc-if>
-          <div style="font-size:10.5px;color:#52524F;padding-right:6px">{{ m.time }}</div>
-        </div>
-      </sc-if>
-    </sc-for>
-
-    <sc-if value="{{ typing }}" hint-placeholder-val="{{ false }}">
-      <div style="display:flex;gap:5px;align-items:center;padding:10px 6px;animation:lFade .3s ease both">
-        <span style="width:6px;height:6px;border-radius:50%;background:#A3A3A0;animation:lDot 1.3s ease-in-out infinite"></span>
-        <span style="width:6px;height:6px;border-radius:50%;background:#A3A3A0;animation:lDot 1.3s ease-in-out .16s infinite"></span>
-        <span style="width:6px;height:6px;border-radius:50%;background:#A3A3A0;animation:lDot 1.3s ease-in-out .32s infinite"></span>
+  <div ref="{{ scrollRef }}" style="flex:1;overflow-y:auto;padding:8px 18px 14px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth">
+    <sc-if value="{{ showStarters }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 10px 40px;text-align:center;animation:lRise .7s cubic-bezier(.22,.9,.3,1) both">
+        <span style="width:10px;height:10px;border-radius:50%;background:#3FBF7F;animation:lBreathe 3.6s ease-in-out infinite"></span>
+        <div style="font-family:'Instrument Serif',Georgia,serif;font-size:36px;line-height:1.1;letter-spacing:-.3px;text-wrap:balance">{{ greetLine }}</div>
       </div>
     </sc-if>
+    <sc-if value="{{ hasConvo }}" hint-placeholder-val="{{ true }}">
+      <div style="flex:1 0 0"></div>
+      <sc-for list="{{ messages }}" as="m" hint-placeholder-count="3">
+        <sc-if value="{{ m.isLily }}" hint-placeholder-val="{{ true }}">
+          <div style="display:flex;flex-direction:column;align-items:flex-start;animation:lRise .45s cubic-bezier(.22,.9,.3,1) both">
+            <div style="font-size:16px;line-height:1.65;color:#EDEDEA;padding:2px 2px;text-wrap:pretty;white-space:pre-wrap">{{ m.shown }}<sc-if value="{{ m.revealing }}" hint-placeholder-val="{{ false }}"><span style="display:inline-block;width:7px;height:15px;margin-left:2px;vertical-align:-2px;border-radius:2px;background:#EDEDEA;animation:lCaret 1s steps(1) infinite"></span></sc-if></div>
+            <sc-if value="{{ m.showActions }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex;gap:2px;margin-top:4px;animation:lFade .4s ease both">
+                <div onClick="{{ m.copy }}" style="width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s" style-hover="background:rgba(255,255,255,.06)">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8A8A87" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="3"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg>
+                </div>
+                <div onClick="{{ m.retry }}" style="width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s" style-hover="background:rgba(255,255,255,.06)">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8A8A87" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"></path></svg>
+                </div>
+              </div>
+            </sc-if>
+          </div>
+        </sc-if>
+        <sc-if value="{{ m.isUser }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;animation:lRise .4s cubic-bezier(.22,.9,.3,1) both">
+            <sc-if value="{{ m.hasImg }}" hint-placeholder-val="{{ false }}">
+              <img src="{{ m.img }}" alt="Shared photo" style="max-width:62%;max-height:240px;border-radius:18px;object-fit:cover;border:1px solid rgba(255,255,255,.07)"></img>
+            </sc-if>
+            <sc-if value="{{ m.hasText }}" hint-placeholder-val="{{ true }}">
+              <div style="max-width:82%;background:#1E1E1E;border-radius:18px;padding:10px 15px;font-size:15.5px;line-height:1.55;color:#EDEDEA;text-wrap:pretty;white-space:pre-wrap">{{ m.text }}</div>
+            </sc-if>
+          </div>
+        </sc-if>
+      </sc-for>
+      <sc-if value="{{ typing }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:6px 2px;animation:lFade .3s ease both">
+          <span style="display:block;width:12px;height:12px;border-radius:50%;background:#3FBF7F;animation:lBreathe 1.2s ease-in-out infinite"></span>
+        </div>
+      </sc-if>
+    </sc-if>
+  </div>
 
+  <div style="flex:none;padding:4px 12px calc(env(safe-area-inset-bottom,0px) + 12px)">
+    <input ref="{{ fileRef }}" type="file" accept="image/*" onChange="{{ onFile }}" style="display:none"></input>
+    <div style="background:#141414;border:1px solid rgba(255,255,255,.09);border-radius:24px;padding:12px 10px 10px 16px;box-shadow:0 -8px 30px rgba(0,0,0,.5);transition:border-color .2s" style-focus-within="border-color:rgba(255,255,255,.18)">
+      <textarea ref="{{ inputRef }}" value="{{ draft }}" onChange="{{ onDraft }}" onKeyDown="{{ onKey }}" onFocus="{{ onFocus }}" onBlur="{{ onBlur }}" placeholder="Talk to Lily" rows="{{ 1 }}" enterKeyHint="send" style="display:block;width:100%;resize:none;border:none;outline:none;background:transparent;font-size:16px;line-height:1.5;color:#EDEDEA;padding:2px 0;max-height:140px;min-height:26px"></textarea>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:10px">
+        <div onClick="{{ pickFile }}" style="width:34px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;transition:background .2s,transform .15s" style-hover="background:rgba(255,255,255,.06)" style-active="transform:scale(.9)">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#CFCFCC" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(-10deg)"><rect x="3" y="4.5" width="18" height="15" rx="3.5"></rect><circle cx="8.6" cy="10" r="1.6"></circle><path d="M3.6 16.6l4.6-4.2a2 2 0 0 1 2.7 0l3.5 3.2m0 0l2-1.8a2 2 0 0 1 2.7 0l1.4 1.3"></path></svg>
+        </div>
+        <span style="flex:1"></span>
+        <div onClick="{{ toggleMic }}" style="position:relative;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;transition:background .25s,transform .15s;background:{{ micBg }}" style-active="transform:scale(.9)">
+          <sc-if value="{{ listening }}" hint-placeholder-val="{{ false }}">
+            <span style="position:absolute;inset:0;border-radius:10px;border:1.5px solid #3FBF7F;animation:lPulse 1.4s ease-out infinite"></span>
+          </sc-if>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ micStroke }}" stroke-width="1.7" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"></path></svg>
+        </div>
+        <div onClick="{{ send }}" style="width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;transition:background .25s,transform .15s,opacity .25s;background:{{ sendBg }};opacity:{{ sendOp }}" style-active="transform:scale(.9)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>
+        </div>
+      </div>
+    </div>
     <sc-if value="{{ showStarters }}" hint-placeholder-val="{{ false }}">
-      <div style="margin-top:auto;display:flex;flex-direction:column;gap:2px;padding:0 4px">
+      <div style="display:flex;gap:8px;overflow-x:auto;padding:12px 2px 0">
         <sc-for list="{{ starters }}" as="s" hint-placeholder-count="3">
-          <div onClick="{{ s.pick }}" style="display:flex;align-items:center;gap:14px;padding:13px 10px;cursor:pointer;border-radius:14px;transition:background .2s,transform .15s;animation:lRise .5s ease both;animation-delay:{{ s.delay }}" style-hover="background:rgba(255,255,255,.04)" style-active="transform:scale(.985)">
-            <sc-if value="{{ s.mind }}" hint-placeholder-val="{{ true }}">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A3A3A0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.4c0 4.2-3.6 7.6-8 7.6a9 9 0 0 1-2.8-.4L4.5 20l1.4-3.4A7.3 7.3 0 0 1 4 11.4C4 7.2 7.6 4 12 4s8 3.2 8 7.4z"></path></svg>
-            </sc-if>
-            <sc-if value="{{ s.tangle }}" hint-placeholder-val="{{ false }}">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A3A3A0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15.5c3.5 3 7-3.5 10.5-1 2.4 1.7 1 5-1.4 4.4-2.6-.6-2.2-4.6.4-6.4 3-2.1 6.6-.6 8.5 1.5"></path><path d="M2.6 9.6c3-2.6 6.2 2.4 9.4.6" opacity=".55"></path></svg>
-            </sc-if>
-            <sc-if value="{{ s.vent }}" hint-placeholder-val="{{ false }}">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A3A3A0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c1.6-4 3.2-4 4.8 0s3.2 4 4.8 0 3.2-4 4.8 0 3.2 4 4.6 0"></path></svg>
-            </sc-if>
-            <span style="font-size:15px;color:#DADAD6">{{ s.label }}</span>
+          <div onClick="{{ s.pick }}" style="flex:none;display:flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:100px;border:1px solid rgba(255,255,255,.1);font-size:13px;color:#CFCFCC;cursor:pointer;white-space:nowrap;transition:background .2s,transform .15s;animation:lRise .45s ease both;animation-delay:{{ s.delay }}" style-hover="background:rgba(255,255,255,.05)" style-active="transform:scale(.95)">
+            <span style="width:6px;height:6px;border-radius:50%;background:{{ s.dot }}"></span>
+            <span>{{ s.label }}</span>
           </div>
         </sc-for>
       </div>
     </sc-if>
-  </div>
-
-  <div style="flex:none;padding:4px 12px calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;justify-content:center">
-    <input ref="{{ fileRef }}" type="file" accept="image/*" onChange="{{ onFile }}" style="display:none"></input>
-    <div style="background:#1A1A1A;border:1px solid rgba(255,255,255,.05);border-radius:28px;padding:6px 6px 6px 8px;display:flex;align-items:center;gap:4px;transition:width .32s cubic-bezier(.22,.9,.3,1),background .2s;width:{{ barWidth }}">
-      <div onClick="{{ pickFile }}" style="width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;transition:background .2s,transform .15s" style-hover="background:rgba(255,255,255,.07)" style-active="transform:scale(.9)">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#B5B5B1" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(-10deg)"><rect x="3" y="4.5" width="18" height="15" rx="3.5"></rect><circle cx="8.6" cy="10" r="1.6"></circle><path d="M3.6 16.6l4.6-4.2a2 2 0 0 1 2.7 0l3.5 3.2m0 0l2-1.8a2 2 0 0 1 2.7 0l1.4 1.3"></path></svg>
-      </div>
-      <input ref="{{ inputRef }}" value="{{ draft }}" onChange="{{ onDraft }}" onKeyDown="{{ onKey }}" onFocus="{{ onFocus }}" onBlur="{{ onBlur }}" placeholder="{{ placeholder }}" enterKeyHint="send" style="flex:1;min-width:0;border:none;outline:none;background:transparent;font-size:16px;color:#EDEDEA;padding:8px 4px"></input>
-      <sc-if value="{{ hasDraft }}" hint-placeholder-val="{{ false }}">
-        <div onClick="{{ send }}" style="width:38px;height:38px;border-radius:50%;background:#F1F0EA;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;animation:lPop .22s cubic-bezier(.3,1.4,.5,1) both;transition:transform .15s" style-hover="transform:scale(1.06)" style-active="transform:scale(.9)">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>
-        </div>
-      </sc-if>
-      <sc-if value="{{ noDraft }}" hint-placeholder-val="{{ true }}">
-        <div onClick="{{ toggleMic }}" style="position:relative;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;animation:lPop .22s ease both;transition:background .25s,transform .15s;background:{{ micBg }}" style-active="transform:scale(.9)">
-          <sc-if value="{{ listening }}" hint-placeholder-val="{{ false }}">
-            <span style="position:absolute;inset:0;border-radius:50%;border:1.5px solid #3FBF7F;animation:lPulse 1.4s ease-out infinite"></span>
-            <span style="position:absolute;inset:0;border-radius:50%;border:1.5px solid #3FBF7F;animation:lPulse 1.4s ease-out .7s infinite"></span>
-          </sc-if>
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="{{ micStroke }}" stroke-width="1.7" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"></path></svg>
-        </div>
-      </sc-if>
-    </div>
   </div>
 </div>
 </sc-if>
@@ -313,57 +244,46 @@ a{color:#EDEDEA;text-decoration:none}a:hover{color:#FFFFFF}
       <span style="width:15px;height:1.6px;border-radius:2px;background:#EDEDEA"></span>
       <span style="width:15px;height:1.6px;border-radius:2px;background:#EDEDEA"></span>
     </div>
-    <div style="flex:1;text-align:center;font-family:'Instrument Serif',Georgia,serif;font-size:22px">Summaries &amp; Insights</div>
+    <div style="flex:1"></div>
     <div style="width:40px;flex:none"></div>
   </div>
 
   <div style="flex:1;overflow-y:auto;padding:6px 0 calc(env(safe-area-inset-bottom,0px) + 30px)">
-    <div style="font-size:15px;font-weight:600;padding:12px 18px 12px">Insights from Lily</div>
+    <div style="padding:4px 18px 6px;animation:lRise .6s cubic-bezier(.22,.9,.3,1) both">
+      <div style="font-family:'Instrument Serif',Georgia,serif;font-size:40px;line-height:1;letter-spacing:-.5px">Your days</div>
+    </div>
+    <div style="font-size:15px;font-weight:600;padding:22px 18px 12px">Insights from Lily</div>
     <div style="display:flex;gap:12px;overflow-x:auto;padding:0 18px 4px">
       <sc-for list="{{ insights }}" as="i" hint-placeholder-count="2">
-        <div style="flex:none;width:78%;max-width:300px;background:#0E0E0E;border:1px solid rgba(255,255,255,.07);border-radius:22px;padding:16px;animation:lRise .55s ease both;animation-delay:{{ i.delay }}">
+        <div style="flex:none;width:78%;max-width:300px;background:{{ i.cardBg }};border:1px solid {{ i.cardBorder }};border-radius:22px;padding:16px;animation:lRise .55s ease both;animation-delay:{{ i.delay }}">
           <div style="display:flex;align-items:center;gap:11px">
-            <span style="width:38px;height:38px;flex:none;border-radius:50%;background:#1A1A1A;display:flex;align-items:center;justify-content:center;font-size:16px">{{ i.icon }}</span>
-            <span>
-              <span style="display:block;font-size:15px;font-weight:600;color:#EDEDEA">{{ i.title }}</span>
-              <span style="display:block;font-size:12px;color:#737370;margin-top:2px">{{ i.status }}</span>
-            </span>
+            <span style="width:38px;height:38px;flex:none;border-radius:12px;background:{{ i.tileBg }};display:flex;align-items:center;justify-content:center;font-size:16px">{{ i.icon }}</span>
+            <span style="font-size:15px;font-weight:600;color:#EDEDEA">{{ i.title }}</span>
           </div>
           <div style="font-size:13.5px;line-height:1.6;color:#B5B5B1;margin-top:12px;text-wrap:pretty">{{ i.body }}</div>
         </div>
       </sc-for>
     </div>
 
-    <div style="font-size:15px;font-weight:600;padding:26px 18px 12px">Your Emotional Journey</div>
-    <div style="margin:0 18px;background:#0E0E0E;border:1px solid rgba(255,255,255,.07);border-radius:22px;padding:18px 16px 12px;animation:lRise .55s ease .15s both">
-      <svg viewBox="0 0 300 130" width="100%" height="120" preserveAspectRatio="none">
-        <path d="M8 96 C50 92, 80 40, 120 52 S190 98, 230 60 S275 30, 292 34" fill="none" stroke="#CFCFCC" stroke-width="2" stroke-linecap="round" stroke-dasharray="520" vector-effect="non-scaling-stroke" style="animation:lDraw 1.6s cubic-bezier(.4,0,.2,1) .3s both"></path>
-        <circle cx="292" cy="34" r="4.5" fill="#3FBF7F" style="animation:lPop .4s ease 1.8s both;transform-origin:292px 34px"></circle>
-      </svg>
-      <div style="display:flex;justify-content:space-between;padding:6px 4px 0;font-size:11px;font-weight:600;color:#62625F">
-        <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
-      </div>
-    </div>
-
     <div style="font-size:15px;font-weight:600;padding:26px 18px 12px">Recent Sessions</div>
     <div style="display:flex;flex-direction:column;gap:10px;padding:0 18px">
       <sc-for list="{{ sessions }}" as="s" hint-placeholder-count="3">
         <div onClick="{{ s.open }}" style="background:#0E0E0E;border:1px solid rgba(255,255,255,.07);border-radius:22px;padding:16px;cursor:pointer;transition:background .2s,transform .2s;animation:lRise .55s ease both;animation-delay:{{ s.delay }}" style-hover="background:#131313" style-active="transform:scale(.985)">
-          <div style="display:flex;align-items:baseline;gap:8px">
-            <span style="font-size:15px;font-weight:600;color:#EDEDEA">{{ s.label }}</span>
-            <span style="font-size:12px;color:#737370">{{ s.date }}</span>
-            <span style="flex:1"></span>
-            <span style="font-size:11.5px;color:#62625F">{{ s.count }}</span>
-          </div>
-          <div style="font-size:14px;line-height:1.55;color:#CFCFCC;margin-top:8px;text-wrap:pretty">{{ s.summary }}</div>
-          <div style="display:flex;align-items:center;gap:8px;margin-top:12px">
-            <span style="flex:1"></span>
-            <svg width="8" height="13" viewBox="0 0 7 12" fill="none" stroke="#52524F" stroke-width="1.7" stroke-linecap="round"><path d="M1 1l5 5-5 5"></path></svg>
+          <div style="display:flex;gap:16px;align-items:flex-start">
+            <div style="flex:none;width:52px;height:60px;border-radius:16px;background:{{ s.tileBg }};display:flex;flex-direction:column;align-items:center;justify-content:center">
+              <span style="font-family:'Instrument Serif',Georgia,serif;font-size:26px;line-height:1;color:{{ s.tint }}">{{ s.day }}</span>
+              <span style="font-size:10px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:{{ s.tint }};opacity:.8;margin-top:3px">{{ s.mon }}</span>
+            </div>
+            <div style="flex:1;min-width:0">
+              <div style="display:flex;align-items:baseline;gap:8px">
+                <span style="font-size:15px;font-weight:600;color:#EDEDEA">{{ s.label }}</span>
+              </div>
+              <div style="font-size:14px;line-height:1.5;color:#CFCFCC;margin-top:6px;text-wrap:pretty">{{ s.summary }}</div>
+            </div>
           </div>
         </div>
       </sc-for>
     </div>
-    <div style="text-align:center;font-size:11.5px;color:#52524F;padding:20px 22px 0">Summaries are written by Lily and kept private to you.</div>
   </div>
 </div>
 </sc-if>
@@ -375,31 +295,37 @@ a{color:#EDEDEA;text-decoration:none}a:hover{color:#FFFFFF}
       <span style="width:15px;height:1.6px;border-radius:2px;background:#EDEDEA"></span>
       <span style="width:15px;height:1.6px;border-radius:2px;background:#EDEDEA"></span>
     </div>
-    <div style="flex:1;text-align:center;font-family:'Instrument Serif',Georgia,serif;font-size:22px">Settings</div>
+    <div style="flex:1"></div>
     <div style="width:40px;flex:none"></div>
   </div>
   <div style="flex:1;overflow-y:auto;padding:4px 18px calc(env(safe-area-inset-bottom,0px) + 30px)">
+    <div style="padding:4px 2px 0;display:flex;align-items:flex-end;gap:14px;animation:lRise .6s cubic-bezier(.22,.9,.3,1) both">
+      <div style="flex:1;min-width:0">
+        <div style="font-family:'Instrument Serif',Georgia,serif;font-size:40px;line-height:1;letter-spacing:-.5px">Settings</div>
+      </div>
+      <span onClick="{{ openProfile }}" style="width:52px;height:52px;flex:none;border-radius:50%;background:#2A2440;color:#CFC9F2;display:flex;align-items:center;justify-content:center;font-family:'Instrument Serif',Georgia,serif;font-size:24px;cursor:pointer;transition:transform .15s" style-active="transform:scale(.92)">{{ initial }}</span>
+    </div>
     <sc-for list="{{ groups }}" as="g" hint-placeholder-count="4">
       <div style="margin-top:22px;animation:lRise .5s ease both;animation-delay:{{ g.delay }}">
-        <div style="font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:#62625F;padding:0 6px 10px">{{ g.title }}</div>
-        <div style="background:#0E0E0E;border:1px solid rgba(255,255,255,.07);border-radius:22px;overflow:hidden">
+        <div style="font-size:14px;font-weight:700;color:#EDEDEA;padding:0 2px 10px">{{ g.title }}</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
           <sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="3">
-            <div onClick="{{ r.onTap }}" style="display:flex;align-items:center;gap:14px;padding:15px 16px;border-top:1px solid rgba(255,255,255,.05);cursor:pointer;transition:background .2s" style-hover="background:#141414" style-active="background:#181818">
-              <span style="width:22px;text-align:center;font-size:15px;filter:grayscale(1);opacity:.85">{{ r.icon }}</span>
-              <span style="flex:1;min-width:0">
-                <span style="display:block;font-size:15px;color:{{ r.color }}">{{ r.label }}</span>
+            <div onClick="{{ r.onTap }}" style="display:flex;align-items:center;gap:14px;min-height:46px;padding:10px 14px 10px 10px;background:#0E0E0E;border:1px solid rgba(255,255,255,.08);border-radius:14px;cursor:pointer;transition:background .2s,transform .15s" style-hover="background:#141414" style-active="transform:scale(.985)">
+              <span style="width:32px;height:32px;flex:none;border-radius:10px;background:{{ r.tileBg }};display:flex;align-items:center;justify-content:center;font-size:15px">{{ r.icon }}</span>
+              <span style="flex:1 1 0;min-width:0">
+                <span style="display:block;font-size:14.5px;color:{{ r.color }}">{{ r.label }}</span>
                 <sc-if value="{{ r.hasSub }}" hint-placeholder-val="{{ false }}">
-                  <span style="display:block;font-size:12px;color:#737370;margin-top:2px">{{ r.sub }}</span>
+                  <span style="display:block;font-size:11.5px;line-height:1.35;color:#737370;margin-top:2px;text-wrap:pretty">{{ r.sub }}</span>
                 </sc-if>
               </span>
               <sc-if value="{{ r.isToggle }}" hint-placeholder-val="{{ false }}">
-                <span style="position:relative;width:46px;height:28px;flex:none;border-radius:100px;transition:background .25s;background:{{ r.trackBg }}">
-                  <span style="position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;transition:transform .28s cubic-bezier(.3,1.3,.5,1),background .25s;transform:{{ r.knobX }};background:{{ r.knobBg }}"></span>
+                <span style="position:relative;display:block;width:44px;min-width:44px;height:26px;flex:none;border-radius:100px;transition:background .25s;background:{{ r.trackBg }}">
+                  <span style="position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;transition:transform .28s cubic-bezier(.3,1.3,.5,1),background .25s;transform:{{ r.knobX }};background:{{ r.knobBg }}"></span>
                 </span>
               </sc-if>
               <sc-if value="{{ r.isRow }}" hint-placeholder-val="{{ true }}">
-                <span style="font-size:13px;color:#737370">{{ r.value }}</span>
-                <svg width="7" height="12" viewBox="0 0 7 12" fill="none" stroke="#52524F" stroke-width="1.7" stroke-linecap="round"><path d="M1 1l5 5-5 5"></path></svg>
+                <span style="font-size:12px;color:#737370;flex:none;white-space:nowrap">{{ r.value }}</span>
+                <svg style="flex:none" width="7" height="12" viewBox="0 0 7 12" fill="none" stroke="#3FBF7F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l5 5-5 5"></path></svg>
               </sc-if>
             </div>
           </sc-for>
@@ -422,88 +348,37 @@ a{color:#EDEDEA;text-decoration:none}a:hover{color:#FFFFFF}
     <div style="width:40px;flex:none"></div>
   </div>
   <div style="flex:1;overflow-y:auto;padding:8px 18px calc(env(safe-area-inset-bottom,0px) + 30px)">
-    <div style="position:relative;margin-top:6px;background:#0E0E0E;border:1px solid rgba(255,255,255,.07);border-radius:26px;padding:20px 18px 18px;overflow:hidden">
-      <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#737370">
-        <span style="width:6px;height:6px;border-radius:50%;background:#3FBF7F;animation:lBreathe 3.6s ease-in-out infinite"></span>
-        <span>Preview · how Lily sounds</span>
-      </div>
-      <div style="margin-top:16px;display:flex;flex-direction:column;align-items:flex-end">
-        <div style="max-width:78%;background:#1C1C1C;border-radius:20px 20px 6px 20px;padding:10px 15px;font-size:14px;line-height:1.5;color:#EDEDEA">Work has been a lot this week.</div>
-      </div>
-      <sc-for list="{{ previewList }}" as="p" hint-placeholder-count="1">
-        <div style="margin-top:14px;font-family:'Instrument Serif',Georgia,serif;font-size:21px;line-height:1.38;color:#EDEDEA;text-wrap:pretty;min-height:58px;animation:lRise .45s cubic-bezier(.22,.9,.3,1) both">{{ p.text }}</div>
-      </sc-for>
+    <div onClick="{{ cycleTone }}" style="margin-top:6px;display:flex;align-items:center;gap:12px;background:#0E0E0E;border:1px solid rgba(255,255,255,.07);border-radius:20px;padding:14px 14px 14px 16px;cursor:pointer;transition:background .2s" style-active="background:#141414">
+      <span style="flex:1;min-width:0">
+        <span style="display:block;font-size:14.5px;font-weight:600;color:#EDEDEA">Base style and tone</span>
+        <span style="display:block;font-size:12px;line-height:1.45;color:#737370;margin-top:3px">How Lily sounds by default. This doesn’t change what she can help with.</span>
+      </span>
+      <span style="flex:none;display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:100px;background:#1A1A1A;border:1px solid rgba(255,255,255,.08);font-size:13px;font-weight:500;color:#EDEDEA">{{ tone }} <svg width="9" height="6" viewBox="0 0 10 6" fill="none" stroke="#8A8A87" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l4 4 4-4"></path></svg></span>
     </div>
 
-    <div style="padding:28px 4px 12px;display:flex;align-items:baseline;justify-content:space-between">
-      <span style="font-size:16px;font-weight:600;color:#EDEDEA">Tone</span>
-      <span style="font-size:12px;color:#62625F">Pick one</span>
-    </div>
-    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
-      <sc-for list="{{ tones }}" as="t" hint-placeholder-count="4">
-        <div onClick="{{ t.pick }}" style="position:relative;border-radius:22px;padding:16px 16px 15px;cursor:pointer;transition:background .25s,border-color .25s,transform .15s;background:{{ t.bg }};border:1.5px solid {{ t.border }}" style-active="transform:scale(.97)">
-          <div style="display:flex;align-items:center;justify-content:space-between">
-            <span style="font-size:15.5px;font-weight:600;color:#EDEDEA">{{ t.name }}</span>
-            <span style="width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background .25s,border-color .25s;background:{{ t.dotBg }};border:1.5px solid {{ t.dotBorder }}">
-              <sc-if value="{{ t.on }}" hint-placeholder-val="{{ false }}">
-                <svg width="10" height="8" viewBox="0 0 12 10" fill="none" stroke="#0A0A0A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="animation:lPop .25s ease both"><path d="M1 5.2l3.4 3.4L11 1.6"></path></svg>
-              </sc-if>
-            </span>
-          </div>
-          <div style="font-size:12.5px;line-height:1.45;color:#8A8A87;margin-top:6px;text-wrap:pretty">{{ t.desc }}</div>
-        </div>
-      </sc-for>
-    </div>
-
-    <div style="padding:30px 4px 4px;display:flex;align-items:baseline;justify-content:space-between">
-      <span style="font-size:16px;font-weight:600;color:#EDEDEA">Fine-tune</span>
-      <span onClick="{{ resetTraits }}" style="font-size:12.5px;color:#8A8A87;cursor:pointer;transition:color .2s" style-hover="color:#EDEDEA">Reset</span>
-    </div>
-    <div style="display:flex;flex-direction:column">
+    <div style="font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:#62625F;padding:22px 6px 8px">Characteristics</div>
+    <div style="background:#0E0E0E;border:1px solid rgba(255,255,255,.07);border-radius:20px;overflow:hidden">
       <sc-for list="{{ traits }}" as="t" hint-placeholder-count="5">
-        <div style="padding:16px 4px 14px;border-bottom:1px solid rgba(255,255,255,.06)">
-          <div style="display:flex;align-items:baseline;justify-content:space-between">
-            <span style="font-size:15px;color:#EDEDEA">{{ t.label }}</span>
-            <span style="font-size:12.5px;font-weight:600;color:{{ t.valColor }};transition:color .25s">{{ t.cur }}</span>
-          </div>
-          <div style="position:relative;height:30px;margin-top:8px">
-            <div style="position:absolute;left:11px;right:11px;top:14px;height:2px;border-radius:2px;background:#232323"></div>
-            <div style="position:absolute;left:11px;top:14px;height:2px;border-radius:2px;background:#EDEDEA;transition:width .35s cubic-bezier(.22,.9,.3,1);width:{{ t.fill }}"></div>
-            <div style="position:absolute;inset:0;display:flex;justify-content:space-between">
-              <sc-for list="{{ t.opts }}" as="o" hint-placeholder-count="3">
-                <div onClick="{{ o.pick }}" style="width:22px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer">
-                  <span style="border-radius:50%;transition:width .3s cubic-bezier(.3,1.4,.5,1),height .3s cubic-bezier(.3,1.4,.5,1),background .25s,box-shadow .25s;width:{{ o.size }};height:{{ o.size }};background:{{ o.bg }};box-shadow:{{ o.ring }}"></span>
-                </div>
-              </sc-for>
-            </div>
-          </div>
-          <div style="display:flex;justify-content:space-between;font-size:11px;color:#52524F;padding:0 2px">
-            <span>Less</span><span>More</span>
-          </div>
+        <div onClick="{{ t.cycle }}" style="display:flex;align-items:center;gap:10px;padding:13px 14px 13px 16px;border-top:{{ t.divider }};cursor:pointer;transition:background .2s" style-active="background:#141414">
+          <span style="flex:1;font-size:14.5px;color:#EDEDEA">{{ t.label }}</span>
+          <span style="display:flex;align-items:center;gap:7px;font-size:12.5px;color:{{ t.valColor }}">{{ t.cur }} <svg width="9" height="6" viewBox="0 0 10 6" fill="none" stroke="#8A8A87" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1l4 4 4-4"></path></svg></span>
         </div>
       </sc-for>
     </div>
 
-    <div style="padding:30px 4px 12px">
-      <div style="font-size:16px;font-weight:600;color:#EDEDEA">What Lily should know</div>
-      <div style="font-size:13px;color:#8A8A87;margin-top:4px">A few words about you, in your own words.</div>
+    <div onClick="{{ toggleCheckIns }}" style="margin-top:12px;display:flex;align-items:center;gap:12px;background:#0E0E0E;border:1px solid rgba(255,255,255,.07);border-radius:20px;padding:14px 14px 14px 16px;cursor:pointer">
+      <span style="flex:1;min-width:0">
+        <span style="display:block;font-size:14.5px;font-weight:600;color:#EDEDEA">Gentle check-ins</span>
+        <span style="display:block;font-size:12px;line-height:1.45;color:#737370;margin-top:3px">Lily may open a conversation on her own when it’s been a while.</span>
+      </span>
+      <span style="position:relative;width:46px;height:28px;flex:none;border-radius:100px;transition:background .25s;background:{{ ciTrack }}">
+        <span style="position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;transition:transform .28s cubic-bezier(.3,1.3,.5,1),background .25s;transform:{{ ciKnobX }};background:{{ ciKnob }}"></span>
+      </span>
     </div>
-    <div style="background:#0E0E0E;border:1px solid rgba(255,255,255,.07);border-radius:22px;padding:4px 4px 10px;transition:border-color .2s">
-      <textarea value="{{ note }}" onChange="{{ onNote }}" maxLength="{{ 400 }}" placeholder="How you like to be supported, what you’re working through…" style="width:100%;min-height:96px;resize:none;background:transparent;border:none;padding:12px 14px;font-size:15px;line-height:1.6;color:#EDEDEA;outline:none"></textarea>
-      <div style="display:flex;flex-wrap:wrap;gap:7px;padding:0 10px">
-        <sc-for list="{{ noteChips }}" as="c" hint-placeholder-count="3">
-          <div onClick="{{ c.add }}" style="display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:100px;border:1px solid rgba(255,255,255,.1);font-size:12.5px;color:#CFCFCC;cursor:pointer;transition:background .2s,transform .15s" style-hover="background:rgba(255,255,255,.05)" style-active="transform:scale(.95)">
-            <svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="#8A8A87" stroke-width="1.6" stroke-linecap="round"><path d="M5 1v8M1 5h8"></path></svg>
-            <span>{{ c.label }}</span>
-          </div>
-        </sc-for>
-      </div>
-      <div style="text-align:right;font-size:11px;color:#52524F;padding:10px 14px 0">{{ noteCount }}</div>
-    </div>
-    <div style="display:flex;align-items:center;justify-content:center;gap:7px;font-size:12px;color:#52524F;padding:16px 12px 0">
-      <svg width="10" height="11" viewBox="0 0 12 14" fill="none" stroke="#52524F" stroke-width="1.4"><rect x="1.5" y="6" width="9" height="7" rx="1.6"></rect><path d="M3.5 6V4a2.5 2.5 0 0 1 5 0v2"></path></svg>
-      <span>Saved automatically · private to you</span>
-    </div>
+
+    <div style="font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:#62625F;padding:22px 6px 8px">What Lily should know</div>
+    <textarea value="{{ note }}" onChange="{{ onNote }}" placeholder="Anything that helps Lily understand you — how you like to be supported, what you’re working through…" style="width:100%;min-height:84px;resize:none;background:#0E0E0E;border:1px solid rgba(255,255,255,.07);border-radius:20px;padding:14px 16px;font-size:14px;line-height:1.55;color:#EDEDEA;outline:none;transition:border-color .2s" style-focus="border-color:rgba(255,255,255,.22)"></textarea>
+    <div style="text-align:center;font-size:11.5px;color:#52524F;line-height:1.55;padding:14px 12px 0">Kept private on your device and used only to shape how Lily talks with you.</div>
   </div>
 </div>
 </sc-if>
@@ -576,7 +451,7 @@ a{color:#EDEDEA;text-decoration:none}a:hover{color:#FFFFFF}
         <div style="padding:0 12px;display:flex;flex-direction:column;gap:4px">
           <sc-for list="{{ menuItems }}" as="m" hint-placeholder-count="5">
             <div onClick="{{ m.go }}" style="display:flex;align-items:center;gap:14px;padding:13px 14px;border-radius:18px;cursor:pointer;transition:background .2s,transform .15s;animation:lRise .4s ease both;animation-delay:{{ m.delay }};background:{{ m.bg }}" style-hover="background:rgba(255,255,255,.05)" style-active="transform:scale(.985)">
-              <span style="font-size:17px;width:22px;text-align:center;filter:grayscale(1)">{{ m.icon }}</span>
+              <span style="width:38px;height:38px;flex:none;border-radius:12px;background:{{ m.tileBg }};display:flex;align-items:center;justify-content:center;font-size:17px">{{ m.icon }}</span>
               <span style="flex:1">
                 <span style="display:block;font-size:15.5px;font-weight:600;color:#EDEDEA">{{ m.label }}</span>
                 <span style="display:block;font-size:12px;color:#737370;margin-top:2px">{{ m.sub }}</span>
@@ -639,6 +514,75 @@ a{color:#EDEDEA;text-decoration:none}a:hover{color:#FFFFFF}
         </div>
       </sc-if>
 
+      <sc-if value="{{ sheetProfile }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:8px 24px 0">
+          <div style="display:flex;flex-direction:column;align-items:center;padding:4px 0 18px">
+            <span style="width:72px;height:72px;border-radius:50%;background:#16362A;color:#9FD9B8;display:flex;align-items:center;justify-content:center;font-family:'Instrument Serif',Georgia,serif;font-size:34px">{{ initial }}</span>
+            <span style="font-family:'Instrument Serif',Georgia,serif;font-size:26px;margin-top:10px">Your profile</span>
+          </div>
+          <div style="font-size:12px;color:#737370;padding:0 4px 6px">What should Lily call you?</div>
+          <input value="{{ profileName }}" onChange="{{ onName }}" placeholder="Your name" style="width:100%;height:50px;background:#141414;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:0 16px;font-size:15.5px;color:#EDEDEA;outline:none"></input>
+          <div style="font-size:12px;color:#737370;padding:14px 4px 6px">Email</div>
+          <input value="{{ profileEmail }}" onChange="{{ onEmail }}" type="email" placeholder="you@example.com" style="width:100%;height:50px;background:#141414;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:0 16px;font-size:15.5px;color:#EDEDEA;outline:none"></input>
+          <div onClick="{{ saveProfile }}" style="margin-top:20px;height:52px;border-radius:100px;background:#F1F0EA;color:#0A0A0A;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;cursor:pointer;transition:transform .15s" style-active="transform:scale(.98)">Save</div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ sheetMemories }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:8px 24px 0">
+          <div style="font-family:'Instrument Serif',Georgia,serif;font-size:26px">Manage your data</div>
+          <div style="font-size:13.5px;line-height:1.55;color:#8A8A87;margin-top:6px">What Lily remembers. Remove anything you’d rather she forgot.</div>
+          <div style="margin-top:16px;background:#141414;border-radius:20px;overflow:hidden">
+            <sc-for list="{{ memoryList }}" as="m" hint-placeholder-count="3">
+              <div style="display:flex;align-items:center;gap:12px;padding:14px 14px 14px 16px;border-top:{{ m.divider }};animation:lRise .35s ease both">
+                <span style="flex:1;font-size:14.5px;line-height:1.5;color:#DADAD6;text-wrap:pretty">{{ m.text }}</span>
+                <span onClick="{{ m.remove }}" style="width:32px;height:32px;flex:none;border-radius:50%;background:#1E1E1E;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,transform .15s" style-hover="background:#2A1715" style-active="transform:scale(.9)">
+                  <svg width="10" height="10" viewBox="0 0 14 14" fill="none" stroke="#E5867A" stroke-width="1.8" stroke-linecap="round"><path d="M1 1l12 12M13 1L1 13"></path></svg>
+                </span>
+              </div>
+            </sc-for>
+            <sc-if value="{{ noMemories }}" hint-placeholder-val="{{ false }}">
+              <div style="padding:22px 16px;text-align:center;font-size:14px;color:#737370">Nothing saved right now.</div>
+            </sc-if>
+          </div>
+          <div onClick="{{ askDelete }}" style="margin-top:14px;height:50px;border-radius:100px;background:#2A1715;color:#F09B8F;display:flex;align-items:center;justify-content:center;font-size:14.5px;font-weight:600;cursor:pointer;transition:transform .15s" style-active="transform:scale(.98)">Delete conversation history</div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ sheetPolicy }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:8px 24px 0">
+          <div style="font-family:'Instrument Serif',Georgia,serif;font-size:26px">Data privacy</div>
+          <div style="margin-top:14px;display:flex;flex-direction:column;gap:14px">
+            <sc-for list="{{ policyPoints }}" as="p" hint-placeholder-count="3">
+              <div style="display:flex;gap:12px">
+                <span style="width:6px;height:6px;flex:none;border-radius:50%;background:#3FBF7F;margin-top:8px"></span>
+                <span style="font-size:14.5px;line-height:1.6;color:#CFCFCC">{{ p }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ sheetHelp }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:8px 24px 0">
+          <div style="font-family:'Instrument Serif',Georgia,serif;font-size:26px">Help center</div>
+          <div style="margin-top:14px;display:flex;flex-direction:column;gap:8px">
+            <sc-for list="{{ faqs }}" as="f" hint-placeholder-count="4">
+              <div onClick="{{ f.toggle }}" style="background:#141414;border-radius:18px;padding:14px 16px;cursor:pointer;transition:background .2s" style-hover="background:#181818">
+                <div style="display:flex;align-items:center;gap:10px">
+                  <span style="flex:1;font-size:14.5px;font-weight:600;color:#EDEDEA">{{ f.q }}</span>
+                  <svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="#8A8A87" stroke-width="1.5" stroke-linecap="round" style="flex:none;transition:transform .25s;transform:{{ f.rot }}"><path d="M1 1l4 4 4-4"></path></svg>
+                </div>
+                <sc-if value="{{ f.open }}" hint-placeholder-val="{{ false }}">
+                  <div style="font-size:13.5px;line-height:1.6;color:#A3A3A0;margin-top:8px;animation:lRise .3s ease both">{{ f.a }}</div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+          <a href="mailto:support@lily.app" style="margin-top:16px;height:50px;border-radius:100px;border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:14.5px;font-weight:600">Still stuck? Email us</a>
+        </div>
+      </sc-if>
+
       <sc-if value="{{ sheetConfirm }}" hint-placeholder-val="{{ false }}">
         <div style="padding:8px 24px 0;text-align:center">
           <div style="font-family:'Instrument Serif',Georgia,serif;font-size:26px">{{ confirmTitle }}</div>
@@ -659,8 +603,9 @@ a{color:#EDEDEA;text-decoration:none}a:hover{color:#FFFFFF}
 
 </div>
 </div>
+</div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;aiReplies&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Behavior&quot;},&quot;typewriter&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Behavior&quot;},&quot;startScreen&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;onboarding&quot;,&quot;auto&quot;,&quot;chat&quot;],&quot;default&quot;:&quot;onboarding&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Behavior&quot;}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;aiReplies&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Behavior&quot;},&quot;typewriter&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Behavior&quot;},&quot;startScreen&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;welcome&quot;,&quot;auto&quot;,&quot;chat&quot;],&quot;default&quot;:&quot;welcome&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Behavior&quot;}}">
 class Component extends DCLogic {
   KEY = 'lily.app.v1';
   GREETING = "Hey, I’m here. What’s been on your mind today?";
@@ -669,13 +614,15 @@ class Component extends DCLogic {
     super(props);
     let saved = {};
     try { saved = JSON.parse(localStorage.getItem(this.KEY) || '{}'); } catch (e) {}
-    const start = props.startScreen || 'onboarding';
-    let tab = start === 'chat' ? 'chat' : (start === 'auto' && saved.onboarded ? 'chat' : 'ob');
+    const start = props.startScreen || 'welcome';
+    let tab = start === 'chat' ? 'chat' : (start === 'auto' && saved.onboarded ? 'chat' : 'welcome');
     this.state = {
       tab, obStep: 0,
       onboarded: !!saved.onboarded,
       messages: saved.messages && saved.messages.length ? saved.messages : [this.greet()],
-      sessions: saved.sessions || [], summaries: saved.summaries || {}, sheetId: null, sumLoading: null,
+      sessions: saved.sessions || [],
+      name: saved.name || 'Aanya', email: saved.email || 'aanya@gmail.com', openFaq: -1,
+      memories: saved.memories || ['Work feels heaviest on Sunday evenings', 'You’re trying to sleep before midnight', 'Sam is a close friend you want to reconnect with', 'You prefer to talk things through before getting advice'], summaries: saved.summaries || {}, sheetId: null, sumLoading: null,
       draft: '', focused: false, typing: false, reveal: null, listening: false,
       plan: saved.plan || 'yearly',
       tone: saved.tone || 'Gentle',
@@ -684,7 +631,7 @@ class Component extends DCLogic {
       note: saved.note || '',
       sheet: null, sheetIdx: 0, closing: false,
       toast: '', toastKey: 0,
-      wide: typeof window !== 'undefined' && window.innerWidth > 560,
+      ...this.fit(),
     };
   }
 
@@ -692,30 +639,45 @@ class Component extends DCLogic {
   inputRef = React.createRef();
   fileRef = React.createRef();
 
+  fit() {
+    if (typeof window === 'undefined') return { wide: false, k: 1 };
+    const w = window.innerWidth, h = window.innerHeight;
+    const wide = w > 560 || w / h > .75;
+    const k = Math.min(1, (h - 40) / 874, (w - 40) / 402);
+    return { wide, k: Math.max(.3, Math.round(k * 1000) / 1000) };
+  }
+  tint(name, a = .16) { const c = { lav: '#ACA6E0', rose: '#E0A3A0', amber: '#E3BC7E', sky: '#8FB8D8', sage: '#8FBF9F', coral: '#E8907E' }[name] || '#ACA6E0'; const n = parseInt(c.slice(1), 16); return { c, bg: 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')' }; }
   greet() { return { id: Date.now(), role: 'lily', text: this.GREETING, time: this.now() }; }
 
+  whispers = ['“I don’t even know where to start.”', '“Can I just vent for a minute?”', '“It’s 2am and I can’t switch off.”', '“Something happened today.”'];
   componentDidMount() {
-    this._onResize = () => this.setState({ wide: window.innerWidth > 560 });
+    this._prevState = this.state;
+    this._wh = setInterval(() => this.setState(st => ({ wi: ((st.wi || 0) + 1) % this.whispers.length })), 3000);
+    this._onResize = () => this.setState(this.fit());
+    this.setState(this.fit());
     window.addEventListener('resize', this._onResize);
     this.scrollDown();
   }
   componentWillUnmount() {
     window.removeEventListener('resize', this._onResize);
+    clearInterval(this._wh);
     clearInterval(this._rv); clearTimeout(this._tt); clearTimeout(this._ct);
     if (this._rec) try { this._rec.stop(); } catch (e) {}
   }
-  componentDidUpdate(_, prev) {
+  componentDidUpdate() {
     const s = this.state;
+    const prev = this._prevState || {};
+    this._prevState = s;
     if (prev.messages !== s.messages || prev.typing !== s.typing || prev.reveal !== s.reveal || prev.tab !== s.tab) this.scrollDown();
     if (prev.messages !== s.messages || prev.tone !== s.tone || prev.traitVals !== s.traitVals || prev.note !== s.note ||
-        prev.notif !== s.notif || prev.checkIns !== s.checkIns || prev.memory !== s.memory || prev.plan !== s.plan || prev.onboarded !== s.onboarded || prev.sessions !== s.sessions || prev.summaries !== s.summaries) this.persist();
+        prev.notif !== s.notif || prev.checkIns !== s.checkIns || prev.memory !== s.memory || prev.plan !== s.plan || prev.onboarded !== s.onboarded || prev.sessions !== s.sessions || prev.summaries !== s.summaries || prev.name !== s.name || prev.email !== s.email || prev.memories !== s.memories) this.persist();
   }
   persist() {
     const s = this.state;
     try {
       localStorage.setItem(this.KEY, JSON.stringify({
         onboarded: s.onboarded, plan: s.plan, tone: s.tone, traitVals: s.traitVals, note: s.note,
-        notif: s.notif, checkIns: s.checkIns, memory: s.memory,
+        notif: s.notif, checkIns: s.checkIns, memory: s.memory, name: s.name, email: s.email, memories: s.memories,
         messages: s.memory ? s.messages.slice(-60).map(m => ({ ...m, img: undefined })) : [],
         sessions: s.memory ? s.sessions.slice(0, 30).map(x => ({ ...x, messages: x.messages.map(m => ({ ...m, img: undefined })) })) : [],
         summaries: s.memory ? s.summaries : {},
@@ -958,7 +920,7 @@ class Component extends DCLogic {
     const go = this.go;
     const d = i => (i * 70) + 'ms';
     const toggle = (on) => ({
-      trackBg: on ? '#EDEDEA' : '#2A2A2A',
+      trackBg: on ? '#2E9E68' : '#2A2A2A',
       knobBg: on ? '#0A0A0A' : '#8A8A87',
       knobX: on ? 'translateX(18px)' : 'translateX(0)',
     });
@@ -971,9 +933,13 @@ class Component extends DCLogic {
         : { t: 'Sign out?', b: 'Your conversations stay saved on this device.', c: 'Sign out' };
 
     return {
-      shellH: s.wide ? 'min(100dvh - 40px, 900px)' : '100dvh',
-      shellR: s.wide ? '40px' : '0',
-      shellBorder: s.wide ? '1px solid rgba(255,255,255,.08)' : '0',
+      boxW: s.wide ? (402 * s.k) + 'px' : '100%',
+      boxH: s.wide ? (874 * s.k) + 'px' : '100dvh',
+      shellW: s.wide ? '402px' : '100%',
+      shellH: s.wide ? '874px' : '100dvh',
+      shellScale: s.wide ? 'scale(' + s.k + ')' : 'none',
+      shellR: s.wide ? '54px' : '0',
+      shellBorder: s.wide ? '1px solid rgba(255,255,255,.1)' : '0',
 
       // onboarding
       isOb: s.tab === 'ob',
@@ -992,6 +958,7 @@ class Component extends DCLogic {
 
       // welcome / plan
       isWelcome: s.tab === 'welcome',
+      whisper: [{ key: 'w' + (s.wi || 0), text: this.whispers[s.wi || 0] }],
       isPlan: s.tab === 'plan',
       goPlan: go('plan'),
       logIn: () => { this.haptic(8); this.setState({ tab: 'chat', onboarded: true }); },
@@ -1015,21 +982,29 @@ class Component extends DCLogic {
       statusText: s.typing ? 'Thinking…' : (s.listening ? 'Listening…' : 'Here with you'),
       messages: s.messages.map(m => {
         const revealing = !!(s.reveal && s.reveal.id === m.id);
-        return { ...m, isLily: m.role === 'lily', isUser: m.role === 'user', hasImg: !!m.img, hasText: !!m.text,
+        const lastLily = m.role === 'lily' && s.messages.length > 1 && s.messages[s.messages.length - 1].id === m.id;
+        return { ...m, showActions: lastLily && !revealing && !s.typing,
+          copy: () => { try { navigator.clipboard.writeText(m.text); } catch (e) {} this.haptic(5); this.showToast('Copied'); },
+          retry: () => { this.haptic(6); this.setState(st => ({ messages: st.messages.filter(x => x.id !== m.id) }), () => this.respond()); },
+          isLily: m.role === 'lily', isUser: m.role === 'user', hasImg: !!m.img, hasText: !!m.text,
           revealing, shown: revealing ? m.text.slice(0, s.reveal.n) : m.text };
       }),
       typing: s.typing,
+      greetLine: (() => { const h = new Date().getHours(); return (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ', ' + ((s.name || '').split(' ')[0] || 'friend') + '.'; })(),
+      hasConvo: !(s.messages.length <= 1 && !s.typing && !s.draft),
+      sendBg: s.draft.trim() ? '#F1F0EA' : '#2A2A2A',
+      sendOp: s.draft.trim() ? 1 : .55,
       showStarters: s.messages.length <= 1 && !s.typing && !s.draft,
       starters: [
         { mind: true, tangle: false, vent: false, label: 'Something’s on my mind' },
         { mind: false, tangle: true, vent: false, label: 'Help me untangle a feeling' },
         { mind: false, tangle: false, vent: true, label: 'I just need to vent' },
-      ].map((x, i) => ({ ...x, delay: d(i + 2), pick: () => {
+      ].map((x, i) => ({ ...x, tileBg: this.tint(['lav', 'rose', 'amber'][i]).bg, dot: this.tint(['lav', 'rose', 'amber'][i]).c, delay: d(i + 2), pick: () => {
         this.haptic(6); this.setState({ draft: x.label }, () => { const el = this.inputRef.current; if (el) el.focus(); });
       } })),
       scrollRef: this.scrollRef, inputRef: this.inputRef, fileRef: this.fileRef,
       draft: s.draft,
-      onDraft: e => this.setState({ draft: e.target.value }),
+      onDraft: e => { const el = e.target; el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 140) + 'px'; this.setState({ draft: el.value }); },
       onKey: e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); this.send(); } },
       onFocus: () => this.setState({ focused: true }),
       onBlur: () => this.setState({ focused: false }),
@@ -1038,7 +1013,7 @@ class Component extends DCLogic {
       placeholder: (s.focused || s.draft) ? 'Tell Lily what’s on your mind' : 'Message Lily',
       send: this.send, newChat: this.newChat,
       toggleMic: this.toggleMic, listening: s.listening,
-      micBg: s.listening ? 'rgba(63,191,127,.16)' : '#2A2A2A',
+      micBg: s.listening ? 'rgba(63,191,127,.16)' : 'transparent',
       micStroke: s.listening ? '#7FCFA3' : '#EDEDEA',
       pickFile: () => { const el = this.fileRef.current; if (el) el.click(); },
       onFile: this.onFile,
@@ -1049,71 +1024,78 @@ class Component extends DCLogic {
       insights: [
         { icon: '💡', title: 'Patterns Noticed', status: 'This week', body: 'Work stress comes up most on Sunday evenings — often alongside trouble sleeping.' },
         { icon: '🗝️', title: 'Key Takeaways', status: '3 conversations', body: 'You’re gentler with yourself after naming things out loud, even when nothing is resolved.' },
-      ].map((x, i) => ({ ...x, delay: d(i) })),
-      sessions: this.daysData.map((x, i) => ({ ...x, delay: d(i + 3), open: () => this.openSheet('session', i) })),
+      ].map((x, i) => { const n = ['amber', 'lav'][i] || 'sky'; return { ...x, delay: d(i), tileBg: this.tint(n).bg, cardBg: this.tint(n, .06).bg, cardBorder: this.tint(n, .14).bg }; }),
+      sessions: this.daysData.map((x, i) => { const k = this.tint(['rose', 'sky', 'sage'][i % 3]); const p = x.date.split(' '); return { ...x, day: String(p[1]).padStart(2, '0'), mon: p[0], tint: k.c, tileBg: k.bg, delay: d(i + 3), open: () => this.openSheet('session', i) }; }),
 
       // settings
       isSpace: s.tab === 'space',
       goSpace: go('space'),
       groups: [
         { title: 'Account', rows: [
-          { icon: '◎', label: 'Personalization', value: s.tone, tap: go('personal') },
-          { icon: '💳', label: 'Subscription', value: s.plan === 'yearly' ? 'Yearly' : 'Monthly', tap: go('billing') },
+          { icon: '👤', tint: 'lav', label: 'Your Profile', value: '', tap: () => this.openSheet('profile') },
+          { icon: '💳', tint: 'amber', label: 'Subscription', value: s.onboarded && s.plan ? 'Free trial' : 'Free trial', tap: go('billing') },
+          { icon: '⏳', tint: 'sky', label: 'Sessions & Usage', value: '', tap: go('days') },
         ]},
-        { title: 'Privacy & memory', rows: [
-          { icon: '🧠', label: 'Remember conversations', sub: 'Lily keeps context between chats', toggle: 'memory' },
-          { icon: '🗑️', label: 'Delete conversation history', value: '', tap: () => this.openSheet('confirmDelete'), danger: true },
+        { title: 'Privacy', rows: [
+          { icon: '📄', tint: 'sage', label: 'Data Privacy Policy', value: '', tap: () => this.openSheet('policy') },
+          { icon: '⚙️', tint: 'sky', label: 'Manage Your Data', value: '', tap: () => this.openSheet('memories') },
         ]},
         { title: 'Notifications', rows: [
-          { icon: '🔔', label: 'Daily check-in reminders', sub: 'A gentle nudge in the evening', toggle: 'notif' },
-          { icon: '🌙', label: 'Gentle check-ins', sub: 'Lily may reach out when it’s been a while', toggle: 'checkIns' },
+          { icon: '🔔', tint: 'coral', label: 'Enable Notifications', sub: 'Adjust your daily check-in reminders', toggle: 'notif' },
+          { icon: '🕐', tint: 'amber', label: 'Frequency', value: s.freq || 'Daily', tap: () => { this.haptic(5); const o = ['Daily', 'Weekly', 'Off']; this.setState(st => ({ freq: o[(o.indexOf(st.freq || 'Daily') + 1) % 3] })); } },
         ]},
-        { title: 'Support', rows: [
-          { icon: '🤍', label: 'Safety resources', value: '', tap: () => this.openSheet('safety') },
-          { icon: '↺', label: 'Replay introduction', value: '', tap: () => this.setState({ tab: 'ob', obStep: 0 }) },
+        { title: 'Help & Support', rows: [
+          { icon: '❓', tint: 'lav', label: 'Help Center', value: '', tap: () => this.openSheet('help') },
+          { icon: '✉️', tint: 'sky', label: 'Contact Support', value: '', tap: () => { window.location.href = 'mailto:support@lily.app'; } },
+          { icon: '🤍', tint: 'rose', label: 'Safety Resources', value: '', tap: () => this.openSheet('safety') },
         ]},
       ].map((g, gi) => ({ ...g, delay: d(gi), rows: g.rows.map(r => {
         const on = r.toggle ? !!s[r.toggle] : false;
-        return { ...r, ...toggle(on), isToggle: !!r.toggle, isRow: !r.toggle, hasSub: !!r.sub,
+        return { ...r, ...toggle(on), tileBg: this.tint(r.tint || 'lav').bg, isToggle: !!r.toggle, isRow: !r.toggle, hasSub: !!r.sub,
           color: r.danger ? '#E5867A' : '#EDEDEA',
           onTap: r.toggle ? () => { this.haptic(6); this.setState(st => ({ [r.toggle]: !st[r.toggle] })); } : (r.tap || (() => {})) };
       }) })),
       signOut: () => this.openSheet('confirmSignOut'),
+      initial: (s.name || 'Y').trim().charAt(0).toUpperCase() || 'Y',
+      profileName: s.name, profileEmail: s.email,
+      openProfile: () => this.openSheet('profile'),
+      onName: e => this.setState({ name: e.target.value }),
+      onEmail: e => this.setState({ email: e.target.value }),
+      saveProfile: () => { this.haptic(8); this.closeSheet(); this.showToast('Profile saved'); },
+      sheetProfile: s.sheet === 'profile', sheetMemories: s.sheet === 'memories', sheetHelp: s.sheet === 'help', sheetPolicy: s.sheet === 'policy',
+      askDelete: () => this.openSheet('confirmDelete'),
+      policyPoints: ['Your conversations are private and visible only to you.', 'We never sell your data or use it for ads.', 'You can remove memories or delete your history at any time.'],
+      memoryList: s.memories.map((m, i) => ({ key: m, text: m, divider: i ? '1px solid rgba(255,255,255,.05)' : '0',
+        remove: () => { this.haptic(8); this.setState(st => ({ memories: st.memories.filter(x => x !== m) })); this.showToast('Lily forgot that'); } })),
+      noMemories: s.memories.length === 0,
+      faqs: [
+        { q: 'Is Lily a therapist?', a: 'No. Lily is an AI companion for reflection and support. For ongoing care, a licensed professional can help.' },
+        { q: 'Who can see my conversations?', a: 'Only you. Chats are private and never used to advertise to you.' },
+        { q: 'How do I make Lily forget something?', a: 'Go to Manage memories and remove it, or turn off Remember conversations.' },
+        { q: 'How do I cancel my plan?', a: 'Open Subscription and tap Cancel. You keep access until your renewal date.' },
+      ].map((f, i) => ({ ...f, open: s.openFaq === i, rot: s.openFaq === i ? 'rotate(180deg)' : 'none',
+        toggle: () => this.setState(st => ({ openFaq: st.openFaq === i ? -1 : i })) })),
 
       // personalization
       isPersonal: s.tab === 'personal',
       goPersonal: go('personal'),
-      tones: ['Gentle', 'Friendly', 'Reflective', 'Direct'].map(n => {
-        const on = s.tone === n;
-        return { name: n, on, desc: this.toneDesc[n],
-          bg: on ? '#151515' : '#0B0B0B', border: on ? '#EDEDEA' : 'rgba(255,255,255,.08)',
-          dotBg: on ? '#EDEDEA' : 'transparent', dotBorder: on ? '#EDEDEA' : 'rgba(255,255,255,.2)',
-          pick: () => { this.haptic(5); this.setState({ tone: n }); } };
-      }),
-      previewList: [{ key: s.tone + JSON.stringify(s.traitVals), text: this.previewText() }],
-      resetTraits: () => { this.haptic(6); this.setState({ traitVals: {} }); this.showToast('Back to defaults'); },
+      tone: s.tone,
+      cycleTone: () => { this.haptic(5); const o = ['Gentle', 'Friendly', 'Reflective', 'Direct']; this.setState(st => ({ tone: o[(o.indexOf(st.tone) + 1) % o.length] })); },
       traits: [
-        { key: 'warmth', label: 'Warmth' }, { key: 'encouragement', label: 'Encouragement' },
+        { key: 'warmth', label: 'Warm' }, { key: 'encouragement', label: 'Encouraging' },
         { key: 'questions', label: 'Asks questions' }, { key: 'brevity', label: 'Brevity' }, { key: 'emoji', label: 'Emoji' },
-      ].map(t => {
+      ].map((t, i) => {
         const cur = s.traitVals[t.key] || 'Default';
-        const idx = ['Less', 'Default', 'More'].indexOf(cur);
-        return { ...t, cur, valColor: cur === 'Default' ? '#62625F' : '#EDEDEA',
-          fill: idx === 0 ? '0px' : (idx === 1 ? 'calc(50% - 11px)' : 'calc(100% - 22px)'),
-          opts: ['Less', 'Default', 'More'].map((o, oi) => ({
-            name: o,
-            size: oi === idx ? '18px' : '8px',
-            bg: oi <= idx ? '#EDEDEA' : '#3A3A3A',
-            ring: oi === idx ? '0 0 0 5px rgba(237,237,234,.12)' : 'none',
-            pick: () => { this.haptic(4); this.setState(st => ({ traitVals: { ...st.traitVals, [t.key]: o } })); },
-          })) };
+        const o = ['Default', 'More', 'Less'];
+        return { ...t, cur, divider: i ? '1px solid rgba(255,255,255,.05)' : '0',
+          valColor: cur === 'Default' ? '#8A8A87' : '#EDEDEA',
+          cycle: () => { this.haptic(4); this.setState(st => ({ traitVals: { ...st.traitVals, [t.key]: o[(o.indexOf(cur) + 1) % 3] } })); } };
       }),
+      toggleCheckIns: () => { this.haptic(6); this.setState(st => ({ checkIns: !st.checkIns })); },
+      ciTrack: s.checkIns ? '#EDEDEA' : '#2A2A2A',
+      ciKnob: s.checkIns ? '#0A0A0A' : '#8A8A87',
+      ciKnobX: s.checkIns ? 'translateX(18px)' : 'translateX(0)',
       note: s.note,
-      noteCount: (s.note || '').length + ' / 400',
-      noteChips: ['I prefer short replies', 'I’m working on self-compassion', 'Evenings are hardest for me', 'Please don’t give advice unless I ask']
-        .filter(c => !(s.note || '').includes(c))
-        .slice(0, 3)
-        .map(c => ({ label: c, add: () => { this.haptic(5); this.setState(st => ({ note: (st.note ? st.note.trim() + '. ' : '') + c })); } })),
       onNote: e => this.setState({ note: e.target.value }),
 
       // billing
@@ -1148,7 +1130,7 @@ class Component extends DCLogic {
         { key: 'days', icon: '🌱', label: 'Summaries & Insights', sub: 'A gentle look back' },
         { key: 'space', icon: '⚙️', label: 'Settings', sub: 'Privacy, memory, notifications' },
         { key: 'plan', icon: '✦', label: 'Lily Unlimited', sub: 'Plans and free trial' },
-      ].map((m, i) => ({ ...m, delay: d(i), on: s.tab === m.key, bg: s.tab === m.key ? 'rgba(255,255,255,.06)' : 'transparent', go: go(m.key) })),
+      ].map((m, i) => ({ ...m, tileBg: this.tint(['lav', 'sky', 'sage', 'amber'][i] || 'rose').bg, delay: d(i), on: s.tab === m.key, bg: s.tab === m.key ? 'rgba(255,255,255,.06)' : 'transparent', go: go(m.key) })),
       menuNewChat: () => { this.closeSheetNow(); this.newChat(); },
       detail: this.daysData[s.sheetIdx] || this.daysData[0],
       continueFromSession: () => {

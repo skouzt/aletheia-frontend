@@ -146,8 +146,8 @@ export function usePricing(): PricingView {
 
     const footerFor = (interval: BillingInterval) =>
       interval === 'yearly'
-        ? `Free for 3 days, then ${yearlyLabel} per year. No commitment — cancel anytime.`
-        : `Free for 3 days, then ${monthlyLabel} per month. No commitment — cancel anytime.`;
+        ? `Free for 7 days, then ${yearlyLabel} per year. No commitment — cancel anytime.`
+        : `Free for 7 days, then ${monthlyLabel} per month. No commitment — cancel anytime.`;
 
     return {
       region: server?.country ?? detectedRegionCode ?? 'ZZ',

@@ -216,7 +216,7 @@ export function LilyMenu({
 
   const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: offset.value }] }));
 
-  // Once someone has subscribed, "Lily Unlimited — start your 3-day free trial" is
+  // Once someone has subscribed, "Lily Unlimited — start your 7-day free trial" is
   // both wrong and slightly insulting: they already did. That stays true after they
   // cancel or lapse, which is why this keys off `everSubscribed` rather than the
   // current plan — a lapsed account reads as plan "none". Billing lives in Settings →

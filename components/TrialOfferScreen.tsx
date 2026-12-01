@@ -21,13 +21,13 @@ const TRIAL_STEPS = [
   {
     key: 'reminder',
     icon: '🔔',
-    title: 'Day 2 · Reminder',
+    title: 'Day 5 · Reminder',
     body: 'We’ll send a gentle note that your trial is ending soon.',
   },
   {
     key: 'billing',
     icon: '✦',
-    title: 'Day 3 · Billing starts',
+    title: 'Day 7 · Billing starts',
     body: 'Your plan begins, unless you cancel any time before.',
   },
 ];
@@ -180,7 +180,7 @@ export default function TrialOfferScreen() {
       >
         <Rise duration={600}>
           <Text style={{ fontFamily: LilyFonts.serif, fontSize: 36, lineHeight: 40, color: Lily2.text }}>
-            Start your 3-day free trial to keep talking
+            Start your 7-day free trial to keep talking
           </Text>
         </Rise>
         <Rise duration={600} delay={80}>
@@ -287,7 +287,7 @@ export default function TrialOfferScreen() {
           onPress={handleStartTrial}
           disabled={isLoading}
           accessibilityRole="button"
-          accessibilityLabel="Start my 3-day free trial"
+          accessibilityLabel="Start my 7-day free trial"
           style={({ pressed }) => ({
             marginTop: 14,
             height: 56,
@@ -303,7 +303,7 @@ export default function TrialOfferScreen() {
             <ActivityIndicator color={Lily2.ctaText} />
           ) : (
             <Text style={{ fontSize: 15.5, fontFamily: LilyFonts.sansSemi, color: Lily2.ctaText }}>
-              Start my 3-day free trial
+              Start my 7-day free trial
             </Text>
           )}
         </Pressable>

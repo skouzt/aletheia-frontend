@@ -73,6 +73,7 @@ export function Haze() {
   return (
     <Animated.View
       pointerEvents="none"
+      renderToHardwareTextureAndroid
       style={[{ position: 'absolute', top: -260, left: -width * 0.3, width: w, height: 460 }, a]}
     >
       <Svg width={w} height={460}>

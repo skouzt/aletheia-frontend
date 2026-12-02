@@ -1,7 +1,7 @@
 import { Lily2, LilyFonts } from '@/constants/lily';
 import { LinearGradient } from 'expo-linear-gradient';
 import React, { useEffect } from 'react';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 import Animated, {
   Easing,
   interpolate,
@@ -54,24 +54,17 @@ function Thought({ t }: { t: (typeof T)[number] }) {
       { translateX: interpolate(p.value, [0, 0.82, 1], [0, -14, -14]) },
     ],
   }));
+  // The fade/drift runs on a View cached as a GPU texture: animating opacity on
+  // text directly makes Android redraw it off-screen every frame.
   return (
-    <Animated.Text
-      numberOfLines={1}
-      style={[
-        {
-          position: 'absolute',
-          left: `${left}%`,
-          top: `${top}%`,
-          width: 420,
-          fontFamily: LilyFonts.serifItalic,
-          fontSize: size,
-          color,
-        },
-        a,
-      ]}
+    <Animated.View
+      renderToHardwareTextureAndroid
+      style={[{ position: 'absolute', left: `${left}%`, top: `${top}%`, width: 420 }, a]}
     >
-      {text}
-    </Animated.Text>
+      <Text numberOfLines={1} style={{ fontFamily: LilyFonts.serifItalic, fontSize: size, color }}>
+        {text}
+      </Text>
+    </Animated.View>
   );
 }
 

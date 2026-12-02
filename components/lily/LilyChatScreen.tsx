@@ -134,12 +134,16 @@ function LilyMessage({ message, reveal }: { message: ChatMessage; reveal: boolea
 
   useEffect(() => {
     if (!reveal || reduce) return;
+    // Was +2 chars every 22ms: ~45 re-renders a second of a growing Text, which
+    // starved the JS thread and made every other animation stutter. Now ~20
+    // updates a second, in steps sized so any reply finishes in about 2.5s.
+    const step = Math.max(3, Math.ceil(total / 50));
     const id = setInterval(() => {
       setN((v) => {
-        if (v + 2 >= total) clearInterval(id);
-        return Math.min(total, v + 2);
+        if (v + step >= total) clearInterval(id);
+        return Math.min(total, v + step);
       });
-    }, 22);
+    }, 50);
     return () => clearInterval(id);
   }, [reveal, reduce, total]);
 

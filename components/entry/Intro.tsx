@@ -90,7 +90,7 @@ export function Intro({ ready, onDone }: { ready: boolean; onDone: () => void })
       accessibilityLabel="Lily is starting"
       style={{ flex: 1, backgroundColor: Lily2.ground, alignItems: 'center', justifyContent: 'center' }}
     >
-      <Animated.View pointerEvents="none" style={[{ position: 'absolute' }, glowStyle]}>
+      <Animated.View pointerEvents="none" renderToHardwareTextureAndroid style={[{ position: 'absolute' }, glowStyle]}>
         <Svg width={420} height={300}>
           <Defs>
             <RadialGradient id="introGlow" cx="50%" cy="50%" rx="50%" ry="50%">

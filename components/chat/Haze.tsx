@@ -29,6 +29,7 @@ export function Haze() {
   return (
     <Animated.View
       pointerEvents="none"
+      renderToHardwareTextureAndroid
       style={[
         StyleSheet.absoluteFill,
         { left: -width * 0.3, top: -260, width: w, height: 460, bottom: undefined, right: undefined },

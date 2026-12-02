@@ -12,7 +12,7 @@ import {
   sendMessage,
 } from '@/services/lilyChat';
 import { markSummariesStale } from '@/state/summariesFreshness';
-import { useAuth, useUser } from '@/lib/auth';
+import { useAuth } from '@/lib/auth';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -26,9 +26,7 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
-  withDelay,
   withRepeat,
-  withSequence,
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -212,9 +210,7 @@ export default function LilyChatScreen() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const canSend = !!draft.trim() || !!attachment;
-  const { user } = useUser();
-  const firstName = (user?.firstName ?? '').trim() || 'friend';
-  /** A fresh thread shows the greeting and starters (design `showStarters`). */
+  /** A fresh thread shows the starters above the composer. */
   const isEmpty = messages.length <= 1 && !typing && !draft;
 
   const bottomInset = Math.max(insets.bottom, 6);
@@ -431,8 +427,6 @@ export default function LilyChatScreen() {
     }
   }, [userId]);
   const headerTop = Math.max(insets.top, 16) + 12;
-  const hour = new Date().getHours();
-  const greeting = `${hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'}, ${firstName}.`;
 
   const roundBtn = {
     width: 40,
@@ -492,31 +486,7 @@ export default function LilyChatScreen() {
         </View>
 
         {isEmpty ? (
-          <Animated.View
-            entering={FadeInDown.duration(700).easing(EASE)}
-            style={{
-              flex: 1,
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: 14,
-              paddingHorizontal: 28,
-              paddingBottom: 40,
-            }}
-          >
-            <BreathingDot size={10} period={3600} />
-            <Text
-              style={{
-                fontFamily: LilyFonts.serif,
-                fontSize: 36,
-                lineHeight: 40,
-                letterSpacing: -0.3,
-                color: Lily2.text,
-                textAlign: 'center',
-              }}
-            >
-              {greeting}
-            </Text>
-          </Animated.View>
+          <View style={{ flex: 1 }} />
         ) : (
           <ScrollView
             ref={scrollRef}
@@ -560,8 +530,41 @@ export default function LilyChatScreen() {
           </ScrollView>
         )}
 
-        {/* Composer */}
-        <View style={{ paddingHorizontal: 12, paddingTop: 4, paddingBottom: 12 }}>
+        {/* Starters: stacked above the composer on a fresh thread; they fill
+            the draft rather than sending (design `pick`). */}
+        {isEmpty && dictation.state === 'idle' && (
+          <View style={{ paddingHorizontal: 22, paddingBottom: 18, gap: 8, alignItems: 'flex-start' }}>
+            {STARTERS.map(({ label, dot }, i) => (
+              <Animated.View key={label} entering={FadeInDown.duration(450).delay(150 + i * 80).easing(EASE)}>
+                <Pressable
+                  onPress={() => {
+                    setDraft(label);
+                    inputRef.current?.focus();
+                  }}
+                  accessibilityRole="button"
+                  style={({ pressed }) => ({
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: 9,
+                    height: 38,
+                    paddingHorizontal: 15,
+                    borderRadius: 100,
+                    borderWidth: 1,
+                    borderColor: 'rgba(255,255,255,0.1)',
+                    backgroundColor: pressed ? 'rgba(255,255,255,0.05)' : 'transparent',
+                  })}
+                >
+                  <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: dot }} />
+                  <Text style={{ fontSize: 13, fontFamily: LilyFonts.sans, color: Lily2.textChip }}>{label}</Text>
+                </Pressable>
+              </Animated.View>
+            ))}
+          </View>
+        )}
+
+        {/* Composer: one pill — photo · text · mic, and the mic becomes Send
+            once there is something to send. */}
+        <View style={{ paddingHorizontal: 16, paddingTop: 2, paddingBottom: 14 }}>
           {/* A take in progress replaces the input entirely, so there is never a
               question about whether the mic is open. */}
           {dictation.state !== 'idle' ? (
@@ -569,18 +572,17 @@ export default function LilyChatScreen() {
           ) : (
             <View
               style={{
-                backgroundColor: Lily2.surfaceRaised,
+                backgroundColor: Lily2.surfaceButton,
                 borderWidth: 1,
-                borderColor: 'rgba(255,255,255,0.09)',
-                borderRadius: 24,
-                paddingTop: 12,
-                paddingBottom: 10,
-                paddingLeft: 16,
-                paddingRight: 10,
+                borderColor: 'rgba(255,255,255,0.07)',
+                borderRadius: 28,
+                paddingVertical: 7,
+                paddingLeft: 8,
+                paddingRight: 7,
               }}
             >
               {!!attachment && (
-                <Animated.View entering={FadeIn.duration(160)} style={{ paddingBottom: 10 }}>
+                <Animated.View entering={FadeIn.duration(160)} style={{ paddingTop: 4, paddingBottom: 8, paddingLeft: 8 }}>
                   <View style={{ width: 62, height: 62 }}>
                     <Image
                       source={{ uri: attachment }}
@@ -612,115 +614,77 @@ export default function LilyChatScreen() {
                 </Animated.View>
               )}
 
-              <TextInput
-                ref={inputRef}
-                value={draft}
-                onChangeText={setDraft}
-                onSubmitEditing={handleSend}
-                placeholder="Talk to Lily"
-                placeholderTextColor={Lily2.textFaint}
-                returnKeyType="send"
-                multiline
-                style={{
-                  minHeight: 26,
-                  maxHeight: 140,
-                  fontSize: 16,
-                  lineHeight: 24,
-                  fontFamily: LilyFonts.sans,
-                  color: Lily2.text,
-                  paddingVertical: 2,
-                  paddingRight: 6,
-                }}
-              />
-
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4 }}>
                 <Pressable
                   onPress={handlePickImage}
                   accessibilityRole="button"
                   accessibilityLabel="Add a photo"
-                  hitSlop={5}
-                  style={{
-                    width: 34,
-                    height: 34,
-                    borderRadius: 10,
-                    borderWidth: 1,
-                    borderColor: Lily2.hairline,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
+                  style={{ width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' }}
                 >
                   <ImageIcon />
                 </Pressable>
-                <View style={{ flex: 1 }} />
-                <Pressable
-                  onPress={() => {
-                    draftBeforeDictation.current = draft.trim();
-                    dictation.start();
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel="Dictate a message"
-                  hitSlop={5}
-                  style={{ width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' }}
-                >
-                  <MicIcon />
-                </Pressable>
-                <Pressable
-                  onPress={handleSend}
-                  disabled={!canSend}
-                  accessibilityRole="button"
-                  accessibilityLabel="Send"
-                  hitSlop={5}
-                  style={{
-                    width: 34,
-                    height: 34,
-                    borderRadius: 10,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    backgroundColor: canSend ? Lily2.cta : '#2A2A2A',
-                    opacity: canSend ? 1 : 0.55,
-                  }}
-                >
-                  <SendIcon />
-                </Pressable>
-              </View>
-            </View>
-          )}
 
-          {/* Starters fill the draft rather than sending (design `pick`). */}
-          {isEmpty && dictation.state === 'idle' && (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              keyboardShouldPersistTaps="handled"
-              contentContainerStyle={{ gap: 8, paddingTop: 12, paddingHorizontal: 2 }}
-              style={{ flexGrow: 0 }}
-            >
-              {STARTERS.map(({ label, dot }, i) => (
-                <Animated.View key={label} entering={FadeInDown.duration(450).delay(200 + i * 80)}>
+                <TextInput
+                  ref={inputRef}
+                  value={draft}
+                  onChangeText={setDraft}
+                  onSubmitEditing={handleSend}
+                  placeholder="Message Lily"
+                  placeholderTextColor={Lily2.textFaint}
+                  returnKeyType="send"
+                  multiline
+                  style={{
+                    flex: 1,
+                    minHeight: 38,
+                    maxHeight: 140,
+                    fontSize: 16,
+                    lineHeight: 22,
+                    fontFamily: LilyFonts.sans,
+                    color: Lily2.text,
+                    paddingTop: 8,
+                    paddingBottom: 8,
+                    paddingHorizontal: 4,
+                  }}
+                />
+
+                {canSend ? (
+                  <Pressable
+                    onPress={handleSend}
+                    accessibilityRole="button"
+                    accessibilityLabel="Send"
+                    style={{
+                      width: 38,
+                      height: 38,
+                      borderRadius: 19,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      backgroundColor: Lily2.cta,
+                    }}
+                  >
+                    <SendIcon />
+                  </Pressable>
+                ) : (
                   <Pressable
                     onPress={() => {
-                      setDraft(label);
-                      inputRef.current?.focus();
+                      draftBeforeDictation.current = draft.trim();
+                      dictation.start();
                     }}
                     accessibilityRole="button"
-                    style={({ pressed }) => ({
-                      flexDirection: 'row',
+                    accessibilityLabel="Dictate a message"
+                    style={{
+                      width: 38,
+                      height: 38,
+                      borderRadius: 19,
                       alignItems: 'center',
-                      gap: 7,
-                      height: 36,
-                      paddingHorizontal: 14,
-                      borderRadius: 100,
-                      borderWidth: 1,
-                      borderColor: 'rgba(255,255,255,0.1)',
-                      backgroundColor: pressed ? 'rgba(255,255,255,0.05)' : 'transparent',
-                    })}
+                      justifyContent: 'center',
+                      backgroundColor: '#2C2C2C',
+                    }}
                   >
-                    <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: dot }} />
-                    <Text style={{ fontSize: 13, fontFamily: LilyFonts.sans, color: Lily2.textChip }}>{label}</Text>
+                    <MicIcon />
                   </Pressable>
-                </Animated.View>
-              ))}
-            </ScrollView>
+                )}
+              </View>
+            </View>
           )}
         </View>
       </Animated.View>

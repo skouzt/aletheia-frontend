@@ -25,7 +25,7 @@ import Svg, { Path, Rect } from 'react-native-svg';
 // under the Google provider's Client IDs. The Android OAuth client (package +
 // SHA-1) only has to exist in the same Google Cloud project for this to work.
 GoogleSignin.configure({
-  webClientId: '751562187454-mt6v10o8nog2nuiit4vtqe7ha41jdrhi.apps.googleusercontent.com',
+  webClientId: '885743271573-henl8rve68rdpo95683v6suenknk4utq.apps.googleusercontent.com',
 });
 
 const errMsg = (err: any, fallback = 'Something went wrong. Please try again.') =>

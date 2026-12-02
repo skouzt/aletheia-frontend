@@ -1,13 +1,11 @@
 import { Rise } from '@/components/entry/parts';
 import { Lily2, LilyFonts } from '@/constants/lily';
-import { API_URL } from '@/config/api';
-import { BillingInterval } from '@/constants/pricing';
-import { usePricing } from '@/hooks/usePricing';
-import { useAuth } from '@/lib/auth';
-import * as Linking from 'expo-linking';
+import { BillingInterval } from '@/constants/billing';
+import { usePlayBilling } from '@/hooks/usePlayBilling';
+import { useSubscription } from '@/hooks/useSubscription';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
@@ -21,13 +19,13 @@ const TRIAL_STEPS = [
   {
     key: 'reminder',
     icon: '🔔',
-    title: 'Day 5 · Reminder',
+    title: 'Reminder',
     body: 'We’ll send a gentle note that your trial is ending soon.',
   },
   {
     key: 'billing',
     icon: '✦',
-    title: 'Day 7 · Billing starts',
+    title: 'Billing starts',
     body: 'Your plan begins, unless you cancel any time before.',
   },
 ];
@@ -60,9 +58,11 @@ function PlanCard({
   unit,
   selected,
   onPress,
+  loading,
 }: {
   label: string;
   price: string;
+  loading?: boolean;
   unit: string;
   selected: boolean;
   onPress: () => void;
@@ -72,7 +72,7 @@ function PlanCard({
       onPress={onPress}
       accessibilityRole="radio"
       accessibilityState={{ selected }}
-      accessibilityLabel={`${label}, ${price}${unit}`}
+      accessibilityLabel={price ? `${label}, ${price}${unit}` : label}
       style={{
         borderRadius: 18,
         paddingVertical: 15,
@@ -85,12 +85,18 @@ function PlanCard({
       <Text style={{ fontSize: 13.5, fontFamily: LilyFonts.sans, color: Lily2.textSecondary }}>
         {label}
       </Text>
-      <Text style={{ fontSize: 18, fontFamily: LilyFonts.sansSemi, color: Lily2.text, marginTop: 5 }}>
-        {price}
-        <Text style={{ fontSize: 12.5, fontFamily: LilyFonts.sans, color: Lily2.textFaint }}>
-          {unit}
+      {loading ? (
+        <View style={{ width: 70, height: 18, borderRadius: 6, marginTop: 5, backgroundColor: Lily2.surfaceButton }} />
+      ) : (
+        <Text style={{ fontSize: 18, fontFamily: LilyFonts.sansSemi, color: Lily2.text, marginTop: 5 }}>
+          {price || '—'}
+          {!!price && (
+            <Text style={{ fontSize: 12.5, fontFamily: LilyFonts.sans, color: Lily2.textFaint }}>
+              {unit}
+            </Text>
+          )}
         </Text>
-      </Text>
+      )}
     </Pressable>
   );
 }
@@ -98,51 +104,22 @@ function PlanCard({
 export default function TrialOfferScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { getToken, isSignedIn } = useAuth();
-  const { region, labelFor, footerFor, yearlySaving } = usePricing();
+  const { refresh } = useSubscription();
+  const { plans, yearlySaving, loading, unavailable, purchasing, message, buy } = usePlayBilling(
+    async () => {
+      await refresh();
+      router.replace('/(chat)');
+    },
+  );
 
   const [interval, setInterval] = useState<BillingInterval>('yearly');
-  const [isLoading, setIsLoading] = useState(false);
-
-  const handleStartTrial = async () => {
-    if (isLoading) return;
-    if (!isSignedIn) {
-      Alert.alert('Sign In Required', 'Please sign in to start your free trial.');
-      return;
-    }
-
-    setIsLoading(true);
-
-    try {
-      const token = await getToken({ template: 'backend-api' });
-      if (!token) throw new Error('Authentication failed');
-
-      const res = await fetch(`${API_URL}/api/v1/billing/create-checkout`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        // The server resolves (plan_key, region) → provider product id. `region` is a
-        // display hint only — the backend must verify it against the billing country.
-        body: JSON.stringify({ plan_key: interval, region }),
-      });
-
-      if (!res.ok) {
-        const err = await res.json().catch(() => null);
-        throw new Error(err?.detail || 'Checkout failed');
-      }
-
-      const { url } = await res.json();
-      await Linking.openURL(url);
-      router.back();
-    } catch (err: any) {
-      console.error('Checkout error:', err);
-      Alert.alert('Error', err.message || 'Something went wrong');
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const plan = plans[interval];
+  const trialDays = plan?.trialDays ?? null;
+  const unit = interval === 'yearly' ? 'year' : 'month';
+  const ctaLabel = trialDays ? `Start my ${trialDays}-day free trial` : 'Subscribe';
+  const footer = plan
+    ? `${trialDays ? `Free for ${trialDays} days, then ` : ''}${plan.price}/${unit}. Cancel anytime in Google Play.`
+    : '';
 
   return (
     <View style={{ flex: 1, backgroundColor: Lily2.ground }}>
@@ -180,7 +157,7 @@ export default function TrialOfferScreen() {
       >
         <Rise duration={600}>
           <Text style={{ fontFamily: LilyFonts.serif, fontSize: 36, lineHeight: 40, color: Lily2.text }}>
-            Start your 7-day free trial to keep talking
+            {trialDays ? `Start your ${trialDays}-day free trial to keep talking` : 'Subscribe to keep talking'}
           </Text>
         </Rise>
         <Rise duration={600} delay={80}>
@@ -191,7 +168,7 @@ export default function TrialOfferScreen() {
 
         {/* Trial timeline */}
         <View style={{ marginTop: 30 }}>
-          {TRIAL_STEPS.map((step, i) => (
+          {(trialDays ? TRIAL_STEPS : []).map((step, i) => (
             <Rise key={step.key} duration={550} delay={(i + 1) * 120}>
               <View style={{ flexDirection: 'row', gap: 16, paddingBottom: 24 }}>
                 {i < TRIAL_STEPS.length - 1 && (
@@ -222,7 +199,7 @@ export default function TrialOfferScreen() {
                 </View>
                 <View style={{ flex: 1, paddingTop: 3 }}>
                   <Text style={{ fontSize: 15, fontFamily: LilyFonts.sansSemi, color: Lily2.text }}>
-                    {step.title}
+                    {step.key === 'reminder' ? `Day ${Math.max(1, trialDays! - 2)} · ` : step.key === 'billing' ? `Day ${trialDays} · ` : ''}{step.title}
                   </Text>
                   <Text style={{ fontSize: 14, lineHeight: 22, fontFamily: LilyFonts.sans, color: Lily2.textSecondary, marginTop: 4 }}>
                     {step.body}
@@ -240,7 +217,8 @@ export default function TrialOfferScreen() {
           <View style={{ flex: 1 }}>
             <PlanCard
               label="Monthly"
-              price={labelFor('monthly')}
+              price={plans.monthly?.price ?? ''}
+              loading={loading}
               unit="/month"
               selected={interval === 'monthly'}
               onPress={() => setInterval('monthly')}
@@ -248,7 +226,7 @@ export default function TrialOfferScreen() {
           </View>
 
           <View style={{ flex: 1, position: 'relative' }}>
-            {yearlySaving > 0 && (
+            {!loading && yearlySaving > 0 && (
               <View
                 style={{
                   position: 'absolute',
@@ -268,7 +246,8 @@ export default function TrialOfferScreen() {
             )}
             <PlanCard
               label="Yearly"
-              price={labelFor('yearly')}
+              price={plans.yearly?.price ?? ''}
+              loading={loading}
               unit="/year"
               selected={interval === 'yearly'}
               onPress={() => setInterval('yearly')}
@@ -276,18 +255,26 @@ export default function TrialOfferScreen() {
           </View>
         </View>
 
+        {message && (
+          <Text accessibilityRole="alert" style={{ textAlign: 'center', fontSize: 13, fontFamily: LilyFonts.sans, color: Lily2.textSecondary, marginTop: 14 }}>
+            {message}
+          </Text>
+        )}
+
+        {trialDays ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 18 }}>
           <CheckIcon />
           <Text style={{ fontSize: 14, fontFamily: LilyFonts.sans, color: Lily2.textChip }}>
             No payment due now
           </Text>
         </View>
+        ) : null}
 
         <Pressable
-          onPress={handleStartTrial}
-          disabled={isLoading}
+          onPress={() => buy(interval)}
+          disabled={purchasing || !plan}
           accessibilityRole="button"
-          accessibilityLabel="Start my 7-day free trial"
+          accessibilityLabel={ctaLabel}
           style={({ pressed }) => ({
             marginTop: 14,
             height: 56,
@@ -295,21 +282,21 @@ export default function TrialOfferScreen() {
             alignItems: 'center',
             justifyContent: 'center',
             backgroundColor: pressed ? Lily2.ctaPressed : Lily2.cta,
-            opacity: isLoading ? 0.7 : 1,
+            opacity: purchasing || !plan ? 0.7 : 1,
             transform: [{ scale: pressed ? 0.98 : 1 }],
           })}
         >
-          {isLoading ? (
+          {purchasing ? (
             <ActivityIndicator color={Lily2.ctaText} />
           ) : (
             <Text style={{ fontSize: 15.5, fontFamily: LilyFonts.sansSemi, color: Lily2.ctaText }}>
-              Start my 7-day free trial
+              {ctaLabel}
             </Text>
           )}
         </Pressable>
 
         <Text style={{ textAlign: 'center', fontSize: 12, lineHeight: 18, fontFamily: LilyFonts.sans, color: Lily2.textFaint, marginTop: 12 }}>
-          {footerFor(interval)}
+          {unavailable ? 'Plans aren’t available right now. Please try again later.' : footer}
         </Text>
       </View>
     </View>

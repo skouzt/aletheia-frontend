@@ -1,0 +1,168 @@
+import { BillingInterval, PLAY_SUBSCRIPTION_ID } from '@/constants/billing';
+import { useAuth } from '@/lib/auth';
+import { ErrorCode, useIAP } from 'expo-iap';
+import type { Purchase } from 'expo-iap';
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+export interface PlanView {
+  /** Localized recurring price from Play, e.g. "₹350.00". */
+  price: string;
+  priceMicros: number;
+  /** Free-trial length in days, only when Play offers a trial to this user. */
+  trialDays: number | null;
+  /** Token of the trial offer when present, else the base plan. */
+  offerToken: string;
+}
+
+type Offer = {
+  id?: string | null;
+  basePlanIdAndroid?: string | null;
+  offerTokenAndroid?: string | null;
+  pricingPhasesAndroid?: {
+    pricingPhaseList: { billingPeriod: string; formattedPrice: string; priceAmountMicros: string }[];
+  } | null;
+};
+
+const UNAVAILABLE_AFTER_MS = 12000;
+
+/** ISO-8601 duration ("P7D", "P1W") to days; 0 if unparseable. */
+function isoDays(p: string): number {
+  const m = /^P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)W)?(?:(\d+)D)?$/.exec(p);
+  if (!m) return 0;
+  const [y, mo, w, d] = [1, 2, 3, 4].map((i) => Number(m[i] ?? 0));
+  return y * 365 + mo * 30 + w * 7 + d;
+}
+
+function planFor(offers: Offer[], basePlan: BillingInterval): PlanView | null {
+  const mine = offers.filter((o) => o.basePlanIdAndroid === basePlan && o.offerTokenAndroid);
+  const base = mine.find((o) => !o.id);
+  const trial = mine.find((o) => o.id?.includes('trial'));
+  const chosen = trial ?? base;
+  if (!chosen) return null;
+
+  const phases = (chosen.pricingPhasesAndroid?.pricingPhaseList ?? []).filter(
+    (p) => Number(p.priceAmountMicros) > 0,
+  );
+  const recurring = phases[phases.length - 1];
+  if (!recurring) return null;
+
+  const free = trial?.pricingPhasesAndroid?.pricingPhaseList.find((p) => Number(p.priceAmountMicros) === 0);
+  return {
+    price: recurring.formattedPrice,
+    priceMicros: Number(recurring.priceAmountMicros),
+    trialDays: free ? isoDays(free.billingPeriod) || null : null,
+    offerToken: chosen.offerTokenAndroid as string,
+  };
+}
+
+/**
+ * Google Play pricing + purchase for the paywall. Prices are Play's own strings;
+ * nothing is hard-coded. `onPurchased` fires after the backend verified the token
+ * and the transaction was finished.
+ */
+export function usePlayBilling(onPurchased: () => void) {
+  const { getToken, userId } = useAuth();
+  const getTokenRef = useRef(getToken);
+  getTokenRef.current = getToken;
+  const onPurchasedRef = useRef(onPurchased);
+  onPurchasedRef.current = onPurchased;
+
+  const [fetched, setFetched] = useState(false);
+  const [timedOut, setTimedOut] = useState(false);
+  const [purchasing, setPurchasing] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const busy = useRef(false);
+
+  const { connected, subscriptions, fetchProducts, requestPurchase, finishTransaction } = useIAP({
+    onPurchaseSuccess: (purchase) => void handlePurchase(purchase),
+    onPurchaseError: (err) => {
+      busy.current = false;
+      setPurchasing(false);
+      if (err.code !== ErrorCode.UserCancelled) setMessage(err.message || 'Purchase failed. Please try again.');
+    },
+  });
+
+  async function handlePurchase(purchase: Purchase) {
+    try {
+      const token = await getTokenRef.current({ template: 'backend-api' });
+      if (!token) throw new Error('Authentication failed');
+      const res = await fetch(`${process.env.EXPO_PUBLIC_API_URL}/api/v1/billing/play/verify`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ purchase_token: purchase.purchaseToken, product_id: purchase.productId }),
+      });
+      if (res.status === 202) {
+        setMessage('Your payment is pending. Lily will unlock once Google Play confirms it.');
+        return;
+      }
+      if (!res.ok) throw new Error('We could not confirm your purchase. Please try again or contact support.');
+      await finishTransaction({ purchase, isConsumable: false });
+      onPurchasedRef.current();
+    } catch (e: any) {
+      setMessage(e?.message || 'Something went wrong');
+    } finally {
+      busy.current = false;
+      setPurchasing(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!connected) return;
+    fetchProducts({ skus: [PLAY_SUBSCRIPTION_ID], type: 'subs' }).finally(() => setFetched(true));
+  }, [connected, fetchProducts]);
+
+  useEffect(() => {
+    const t = setTimeout(() => setTimedOut(true), UNAVAILABLE_AFTER_MS);
+    return () => clearTimeout(t);
+  }, []);
+
+  const product = subscriptions.find((s) => s.id === PLAY_SUBSCRIPTION_ID);
+  const offers = ((product as any)?.subscriptionOffers ?? []) as Offer[];
+  const monthly = planFor(offers, 'monthly');
+  const yearly = planFor(offers, 'yearly');
+
+  const yearlySaving =
+    monthly && yearly && monthly.priceMicros > 0
+      ? Math.max(0, Math.round((1 - yearly.priceMicros / (monthly.priceMicros * 12)) * 100))
+      : 0;
+
+  const unavailable = !monthly && !yearly && (fetched || timedOut);
+
+  const buy = useCallback(
+    async (interval: BillingInterval) => {
+      const plan = interval === 'yearly' ? yearly : monthly;
+      if (!plan || busy.current) return;
+      busy.current = true;
+      setPurchasing(true);
+      setMessage(null);
+      try {
+        await requestPurchase({
+          type: 'subs',
+          request: {
+            google: {
+              skus: [PLAY_SUBSCRIPTION_ID],
+              subscriptionOffers: [{ sku: PLAY_SUBSCRIPTION_ID, offerToken: plan.offerToken }],
+              obfuscatedAccountId: userId ?? undefined,
+            },
+          },
+        });
+        // Result arrives via onPurchaseSuccess / onPurchaseError; stay busy until then.
+      } catch (e: any) {
+        busy.current = false;
+        setPurchasing(false);
+        if (e?.code !== ErrorCode.UserCancelled) setMessage(e?.message || 'Purchase failed. Please try again.');
+      }
+    },
+    [monthly, yearly, requestPurchase, userId],
+  );
+
+  return {
+    plans: { monthly, yearly },
+    yearlySaving,
+    loading: !monthly && !yearly && !unavailable,
+    unavailable,
+    purchasing,
+    message,
+    buy,
+  };
+}

@@ -5,7 +5,6 @@ import { useSubscription } from "@/hooks/useSubscription";
 import { useAuth } from "@/lib/auth";
 import { Redirect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { Linking } from "react-native";
 
 // Plays once per launch; later visits to "/" (e.g. right after sign-in) skip it.
 let introPlayed = false;
@@ -16,10 +15,8 @@ export default function Index() {
   const { refresh } = useSubscription();
 
   const [introDone, setIntroDone] = useState(introPlayed);
-  const [initialUrl, setInitialUrl] = useState<string | null>(null);
 
   useEffect(() => {
-    Linking.getInitialURL().then(setInitialUrl);
     // Warm the subscription cache for later screens; launch doesn't wait on it.
     refresh();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -40,10 +37,6 @@ export default function Index() {
   const ready = isLoaded && !isLoading && hasCompletedOnboarding !== null;
   if (!introDone || !ready) {
     return <Intro ready={ready} onDone={finishIntro} />;
-  }
-
-  if (initialUrl?.includes("payment/result")) {
-    return <Redirect href="/payment/result" />;
   }
 
   if (!isSignedIn) {

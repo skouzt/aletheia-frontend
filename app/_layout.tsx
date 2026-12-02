@@ -8,8 +8,7 @@ import {
   PlusJakartaSans_700Bold,
 } from "@expo-google-fonts/plus-jakarta-sans";
 import { useFonts } from "expo-font";
-import * as Linking from "expo-linking";
-import { SplashScreen, Stack, useRouter } from "expo-router";
+import { SplashScreen, Stack } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useEffect } from "react";
 import { LogBox } from "react-native";
@@ -66,7 +65,6 @@ function RootNavigator() {
       <Stack.Screen name="index" />
       <Stack.Screen name="(auth)" />
       <Stack.Screen name="(onboarding_form)" />
-      <Stack.Screen name="payment/result" />
 
       {/* Strictly true: while the answer is still unknown these stay closed,
           and index.tsx holds the splash until it knows. */}
@@ -92,7 +90,6 @@ const LILY_NAV_THEME = {
 };
 
 export default function RootLayout() {
-  const router = useRouter();
   const [fontsLoaded, error] = useFonts({
     "LibreCaslonText-Bold": require("../assets/fonts/LibreCaslonText-Bold.ttf"),
     "LibreCaslonText-Italic": require("../assets/fonts/LibreCaslonText-Italic.ttf"),
@@ -110,24 +107,6 @@ export default function RootLayout() {
     if (error) throw error;
     if (fontsLoaded) SplashScreen.hideAsync();
   }, [fontsLoaded, error]);
-
-  useEffect(() => {
-    const handleCheckoutReturn = (url?: string | null) => {
-      if (!url) return;
-
-      if (url.includes("payment/result")) {
-        router.replace("/payment/result");
-      }
-    };
-
-    Linking.getInitialURL().then(handleCheckoutReturn);
-
-    const subscription = Linking.addEventListener("url", ({ url }) => {
-      handleCheckoutReturn(url);
-    });
-
-    return () => subscription.remove();
-  }, [router]);
 
   if (!fontsLoaded) return null;
 

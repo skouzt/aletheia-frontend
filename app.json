@@ -94,7 +94,8 @@
       ],
       "@react-native-firebase/app",
       "@react-native-firebase/analytics",
-      "@react-native-google-signin/google-signin"
+      "@react-native-google-signin/google-signin",
+      "expo-iap"
     ],
     "experiments": {
       "typedRoutes": true,

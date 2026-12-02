@@ -12,6 +12,7 @@ export default function TabLayout() {
         tabBarStyle: { display: 'none' },
         headerShown: false,
         sceneStyle: { backgroundColor: LilyColors.ground },
+        animation: 'fade',
       }}
     >
       <Tabs.Screen name="summary" />

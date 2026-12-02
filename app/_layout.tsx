@@ -1,4 +1,5 @@
 import { AuthProvider } from "@/lib/auth";
+import { DarkTheme, ThemeProvider } from "@react-navigation/native";
 import { InstrumentSerif_400Regular, InstrumentSerif_400Regular_Italic } from "@expo-google-fonts/instrument-serif";
 import {
   PlusJakartaSans_400Regular,
@@ -52,7 +53,16 @@ function RootNavigator() {
   const { hasCompletedOnboarding } = useCheckOnboarding();
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        // Every route group lives in this stack, so this is the transition
+        // people see moving between chat, days, settings and onboarding.
+        animation: "fade",
+        animationDuration: 280,
+        contentStyle: { backgroundColor: "#000" },
+      }}
+    >
       <Stack.Screen name="index" />
       <Stack.Screen name="(auth)" />
       <Stack.Screen name="(onboarding_form)" />
@@ -75,6 +85,11 @@ function RootNavigator() {
     </Stack>
   );
 }
+
+const LILY_NAV_THEME = {
+  ...DarkTheme,
+  colors: { ...DarkTheme.colors, background: "#000", card: "#000" },
+};
 
 export default function RootLayout() {
   const router = useRouter();
@@ -119,9 +134,13 @@ export default function RootLayout() {
   return (
     <AuthProvider>
       <PushRegistration />
-      <SafeAreaProvider>
-        <RootNavigator />
-      </SafeAreaProvider>
+      {/* Black navigator background everywhere: the default theme is white,
+          and it showed as a flash between screens. */}
+      <ThemeProvider value={LILY_NAV_THEME}>
+        <SafeAreaProvider>
+          <RootNavigator />
+        </SafeAreaProvider>
+      </ThemeProvider>
     </AuthProvider>
   );
 }

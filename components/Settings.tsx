@@ -24,6 +24,7 @@ import {
 } from '@/services/pushNotifications';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
+import { Image } from 'expo-image';
 import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 
 /** Falls back only if expoConfig is somehow unavailable; app.json is the source. */
@@ -329,11 +330,24 @@ export default function SettingsScreen() {
               backgroundColor: '#2A2440',
               alignItems: 'center',
               justifyContent: 'center',
+              overflow: 'hidden',
             }}
           >
+            {/* Google profile photo; the initial shows until it loads, or if
+                there is none or it fails. */}
             <Text style={{ fontFamily: LilyFonts.serif, fontSize: 24, color: '#CFC9F2' }}>
               {initial}
             </Text>
+            {user?.imageUrl ? (
+              <Image
+                source={{ uri: user.imageUrl }}
+                style={{ position: 'absolute', width: 52, height: 52 }}
+                contentFit="cover"
+                transition={200}
+                cachePolicy="disk"
+                accessible={false}
+              />
+            ) : null}
           </Pressable>
         </Rise>
 

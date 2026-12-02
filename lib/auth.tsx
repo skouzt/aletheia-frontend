@@ -63,7 +63,8 @@ export function useUser() {
       id: u.id,
       fullName,
       firstName: (meta.given_name as string | undefined) || fullName?.split(' ')[0] || null,
-      imageUrl: (meta.avatar_url as string | undefined) || null,
+      // Google puts the photo in both; avatar_url is Supabase's normalised copy.
+      imageUrl: (meta.avatar_url as string | undefined) || (meta.picture as string | undefined) || null,
       primaryEmailAddress: email ? { emailAddress: email } : null,
       emailAddresses: email ? [{ emailAddress: email }] : [],
     };

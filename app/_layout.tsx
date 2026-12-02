@@ -17,7 +17,6 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { useCheckOnboarding } from "@/hooks/useCheckOnboarding";
 import { usePushRegistration } from "@/hooks/usePushRegistration";
 
-import "../global.css";
 
 // NativeWind's react-native-css-interop touches `SafeAreaView` off the react-native
 // root at import time to register its className handler, which trips RN's deprecation

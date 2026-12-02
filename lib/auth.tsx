@@ -2,6 +2,7 @@
 // only change their import. getToken ignores Clerk's `{ template }` argument.
 import type { Session } from '@supabase/supabase-js';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import { supabase } from './supabase';
 
 export type GetToken = (opts?: unknown) => Promise<string | null>;
@@ -33,7 +34,11 @@ const getToken: GetToken = async () => {
   const { data } = await supabase.auth.getSession();
   return data.session?.access_token ?? null;
 };
-const signOut = () => supabase.auth.signOut();
+// Also forget the Google account, so the next sign-in shows the account picker.
+const signOut = async () => {
+  await GoogleSignin.signOut().catch(() => {});
+  return supabase.auth.signOut();
+};
 
 export function useAuth() {
   const { session, isLoaded } = useContext(AuthContext);

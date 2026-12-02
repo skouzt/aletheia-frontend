@@ -3,13 +3,16 @@ import { Thoughts } from '@/components/entry/Thoughts';
 import { Lily2, LilyFonts } from '@/constants/lily';
 import { useAuth } from '@/lib/auth';
 import { supabase } from '@/lib/supabase';
-import * as AuthSession from 'expo-auth-session';
 import { useRouter } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
+import {
+  GoogleSignin,
+  isErrorWithCode,
+  isSuccessResponse,
+  statusCodes,
+} from '@react-native-google-signin/google-signin';
 
 import React, { useEffect, useState } from 'react';
 import {
-  Platform,
   Pressable,
   Text,
   View,
@@ -17,22 +20,12 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path, Rect } from 'react-native-svg';
 
-export const useWarmUpBrowser = () => {
-  useEffect(() => {
-    WebBrowser.maybeCompleteAuthSession();
-
-    if (Platform.OS !== 'android') return;
-    void WebBrowser.warmUpAsync();
-    return () => {
-      void WebBrowser.coolDownAsync();
-    };
-  }, []);
-};
-
-// Must be listed under Auth → URL Configuration → Redirect URLs in Supabase.
-const redirectUrl = AuthSession.makeRedirectUri({
-  scheme: 'aletheia',
-  path: 'auth',
+// Native Google sign-in: the account picker opens inside the app, no browser.
+// The ID token it returns is for the Lily *web* client, which Supabase lists
+// under the Google provider's Client IDs. The Android OAuth client (package +
+// SHA-1) only has to exist in the same Google Cloud project for this to work.
+GoogleSignin.configure({
+  webClientId: '751562187454-mt6v10o8nog2nuiit4vtqe7ha41jdrhi.apps.googleusercontent.com',
 });
 
 const errMsg = (err: any, fallback = 'Something went wrong. Please try again.') =>
@@ -49,7 +42,6 @@ const ErrorText = ({ msg }: { msg: string }) =>
   ) : null;
 
 const MiraWelcomeScreen = () => {
-  useWarmUpBrowser();
 
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -66,29 +58,23 @@ const MiraWelcomeScreen = () => {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  // Google: Supabase's hosted OAuth in an auth browser session, PKCE code back
-  // through the app's scheme. The session lands via onAuthStateChange, and the
-  // isSignedIn effect above routes on.
   const onGooglePress = React.useCallback(async () => {
     if (busy) return;
     setError('');
     setBusy(true);
     try {
-      const { data, error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: { redirectTo: redirectUrl, skipBrowserRedirect: true },
-      });
+      await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
+      const res = await GoogleSignin.signIn();
+      if (!isSuccessResponse(res)) return; // closed the picker
+      const idToken = res.data.idToken;
+      if (!idToken) throw new Error('Google did not return a sign-in token.');
+      // The session lands via onAuthStateChange; the isSignedIn effect routes on.
+      const { error } = await supabase.auth.signInWithIdToken({ provider: 'google', token: idToken });
       if (error) throw error;
-      const result = await WebBrowser.openAuthSessionAsync(data.url, redirectUrl);
-      if (result.type !== 'success') return; // closed by the user
-      const params = new URL(result.url).searchParams;
-      const authCode = params.get('code');
-      if (!authCode) throw new Error(params.get('error_description') || 'Google sign-in did not finish.');
-      const { error: exErr } = await supabase.auth.exchangeCodeForSession(authCode);
-      if (exErr) throw exErr;
     } catch (err: any) {
+      if (isErrorWithCode(err) && (err.code === statusCodes.SIGN_IN_CANCELLED || err.code === statusCodes.IN_PROGRESS)) return;
       setError(errMsg(err));
-      console.error('Google sign-in failed:', err?.message);
+      console.error('Google sign-in failed:', err?.code ?? '', err?.message);
     } finally {
       setBusy(false);
     }

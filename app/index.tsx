@@ -1,32 +1,33 @@
 import { ConnectionRetry } from "@/components/ConnectionRetry";
-import { BreathingDot } from "@/components/entry/parts";
-import { Lily2, LilyFonts } from "@/constants/lily";
+import { Intro } from "@/components/entry/Intro";
 import { useCheckOnboarding } from "@/hooks/useCheckOnboarding";
 import { useSubscription } from "@/hooks/useSubscription";
 import { useAuth } from "@/lib/auth";
 import { Redirect } from "expo-router";
-import { useEffect, useState } from "react";
-import { Linking, Text, View } from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import { Linking } from "react-native";
+
+// Plays once per launch; later visits to "/" (e.g. right after sign-in) skip it.
+let introPlayed = false;
 
 export default function Index() {
   const { isLoaded, isSignedIn } = useAuth();
   const { hasCompletedOnboarding, isLoading, unreachable, retry } = useCheckOnboarding();
-  const { plan, refresh, loading: subLoading } = useSubscription();
+  const { refresh } = useSubscription();
 
-  const [delayDone, setDelayDone] = useState(false);
+  const [introDone, setIntroDone] = useState(introPlayed);
   const [initialUrl, setInitialUrl] = useState<string | null>(null);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setDelayDone(true);
-    }, 2000);
+    Linking.getInitialURL().then(setInitialUrl);
+    // Warm the subscription cache for later screens; launch doesn't wait on it.
+    refresh();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-    Linking.getInitialURL().then((url) => {
-      setInitialUrl(url);
-    });
-
-    refresh(); 
-    return () => clearTimeout(timer);
+  const finishIntro = useCallback(() => {
+    introPlayed = true;
+    setIntroDone(true);
   }, []);
 
   // Checked before the loading gate below, which treats a null
@@ -36,36 +37,9 @@ export default function Index() {
     return <ConnectionRetry onRetry={retry} />;
   }
 
-  // ✅ LOADING STATE
-  if (
-    !isLoaded ||
-    isLoading ||
-    subLoading ||
-    !delayDone ||
-    hasCompletedOnboarding === null
-  ) {
-    return (
-      <View
-        style={{
-          flex: 1,
-          backgroundColor: Lily2.ground,
-          justifyContent: "center",
-          alignItems: "center",
-        }}
-      >
-        <Text
-          style={{
-            fontFamily: LilyFonts.serif,
-            fontSize: 40,
-            color: Lily2.text,
-            marginBottom: 18,
-          }}
-        >
-          Lily
-        </Text>
-        <BreathingDot size={8} />
-      </View>
-    );
+  const ready = isLoaded && !isLoading && hasCompletedOnboarding !== null;
+  if (!introDone || !ready) {
+    return <Intro ready={ready} onDone={finishIntro} />;
   }
 
   if (initialUrl?.includes("payment/result")) {

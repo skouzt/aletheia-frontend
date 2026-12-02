@@ -111,7 +111,7 @@ export function Intro({ ready, onDone }: { ready: boolean; onDone: () => void })
       />
 
       <Animated.View pointerEvents="none" style={[{ position: 'absolute' }, logoStyle]}>
-        <Image source={require('@/assets/images/app-logo.png')} style={{ width: 200, height: 200 }} />
+        <Image source={require('@/assets/images/lily-leaf.png')} style={{ width: 200, height: 200 }} />
       </Animated.View>
 
       <Animated.View style={[{ alignItems: 'center' }, markStyle]}>

@@ -63,7 +63,7 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/app-logo.png",
+          "image": "./assets/images/lily-leaf.png",
           "imageWidth": 200,
           "resizeMode": "contain",
           "backgroundColor": "#000000",

@@ -105,11 +105,11 @@ function PlanCard({
 export default function TrialOfferScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { refresh, canStartSession, loading: subLoading } = useSubscription();
+  const { refresh, canStartSession, unknown: planUnknown, loading: subLoading } = useSubscription();
   const { signOut } = useAuth();
   // No plan and no trial = no way into chat, so no way out of the paywall
   // except buying, restoring, or signing out.
-  const required = !subLoading && !canStartSession;
+  const required = !subLoading && !canStartSession && !planUnknown;
   // Android back must not slip past a required paywall into chat.
   useEffect(() => {
     if (!required) return;

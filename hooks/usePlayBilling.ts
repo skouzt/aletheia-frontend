@@ -1,6 +1,6 @@
 import { BillingInterval, PLAY_SUBSCRIPTION_ID } from '@/constants/billing';
 import { useAuth } from '@/lib/auth';
-import { ErrorCode, useIAP } from 'expo-iap';
+import { ErrorCode, getAvailablePurchases, useIAP } from 'expo-iap';
 import type { Purchase } from 'expo-iap';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -76,7 +76,7 @@ export function usePlayBilling(onPurchased: () => void) {
   const [message, setMessage] = useState<string | null>(null);
   const busy = useRef(false);
 
-  const { connected, subscriptions, fetchProducts, requestPurchase, finishTransaction, availablePurchases, getAvailablePurchases } = useIAP({
+  const { connected, subscriptions, fetchProducts, requestPurchase, finishTransaction } = useIAP({
     onPurchaseSuccess: (purchase) => void handlePurchase(purchase),
     onPurchaseError: (err) => {
       busy.current = false;
@@ -99,8 +99,12 @@ export function usePlayBilling(onPurchased: () => void) {
         return;
       }
       if (!res.ok) throw new Error('We could not confirm your purchase. Please try again or contact support.');
-      await finishTransaction({ purchase, isConsumable: false });
+      // Verified = unlocked. The backend already acknowledged it with Google, so
+      // a second acknowledgement here failing (common on restore) changes nothing.
       onPurchasedRef.current();
+      finishTransaction({ purchase, isConsumable: false }).catch((e) =>
+        console.warn('finishTransaction after verify failed:', e?.message),
+      );
     } catch (e: any) {
       setMessage(e?.message || 'Something went wrong');
     } finally {
@@ -126,36 +130,30 @@ export function usePlayBilling(onPurchased: () => void) {
 
   // Restore: a reinstall or a new phone keeps the Play subscription but the
   // backend may never have seen this purchase token. Re-verify what Play has.
-  const restoring = useRef(false);
   const restore = useCallback(async () => {
     if (busy.current) return;
     busy.current = true;
-    restoring.current = true;
     setPurchasing(true);
     setMessage(null);
+    let mine: Purchase | undefined;
     try {
-      await getAvailablePurchases();
+      const purchases = (await getAvailablePurchases()) ?? [];
+      mine = purchases.find((p) => p.productId === PLAY_SUBSCRIPTION_ID);
     } catch {
-      restoring.current = false;
       busy.current = false;
       setPurchasing(false);
       setMessage('Could not reach Google Play. Please try again.');
+      return;
     }
-  }, [getAvailablePurchases]);
-
-  useEffect(() => {
-    if (!restoring.current) return;
-    restoring.current = false;
-    const mine = availablePurchases.find((p) => p.productId === PLAY_SUBSCRIPTION_ID);
-    if (mine) {
-      void handlePurchase(mine);
-    } else {
+    if (!mine) {
       busy.current = false;
       setPurchasing(false);
       setMessage('No Lily subscription found on this Google account.');
+      return;
     }
+    await handlePurchase(mine); // clears busy/purchasing itself
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [availablePurchases]);
+  }, []);
 
   const yearlySaving =
     monthly && yearly && monthly.priceMicros > 0

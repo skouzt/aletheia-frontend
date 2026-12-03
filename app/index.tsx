@@ -12,7 +12,7 @@ let introPlayed = false;
 export default function Index() {
   const { isLoaded, isSignedIn } = useAuth();
   const { hasCompletedOnboarding, isLoading, unreachable, retry } = useCheckOnboarding();
-  const { refresh, canStartSession, loading: subLoading } = useSubscription();
+  const { refresh, canStartSession, unknown: planUnknown, loading: subLoading } = useSubscription();
 
   const [introDone, setIntroDone] = useState(introPlayed);
 
@@ -50,8 +50,10 @@ export default function Index() {
     return <Redirect href="/(onboarding_form)/personal" />;
   }
 
-  // No plan and no free trial: the paywall is the only way in.
-  if (!canStartSession) {
+  // No plan and no free trial: the paywall is the only way in. If the status
+  // couldn't be fetched (offline), go to chat — the backend still answers 402
+  // for anyone without a plan, which opens the paywall from there.
+  if (!canStartSession && !planUnknown) {
     return <Redirect href="/paywall" />;
   }
 

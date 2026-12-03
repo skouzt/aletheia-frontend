@@ -33,6 +33,8 @@ interface SubscriptionState {
    */
   everSubscribed: boolean;
   loading: boolean;
+  /** The status check failed and nothing is known yet for this account. */
+  unknown?: boolean;
 }
 
 const EMPTY: SubscriptionState = {
@@ -197,11 +199,13 @@ async function loadSubscription(
         // state it is in.
         everSubscribed: status !== "none" || plan !== "none",
         loading: false,
+        unknown: false,
       });
     } catch (err) {
       console.error("Subscription fetch failed:", err);
-      // A failed refresh must not blank out a plan we already know about.
-      setCache({ ...cache, loading: false });
+      // A failed refresh must not blank out a plan we already know about. If
+      // nothing was ever known, say so — "unknown" must not read as "no plan".
+      setCache({ ...cache, loading: false, unknown: cache.status === "none" && !cache.canStartSession });
       // Let the next caller retry rather than sitting behind the TTL.
       lastFetchedAt = 0;
     } finally {

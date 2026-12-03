@@ -76,7 +76,7 @@ export function usePlayBilling(onPurchased: () => void) {
   const [message, setMessage] = useState<string | null>(null);
   const busy = useRef(false);
 
-  const { connected, subscriptions, fetchProducts, requestPurchase, finishTransaction } = useIAP({
+  const { connected, subscriptions, fetchProducts, requestPurchase, finishTransaction, availablePurchases, getAvailablePurchases } = useIAP({
     onPurchaseSuccess: (purchase) => void handlePurchase(purchase),
     onPurchaseError: (err) => {
       busy.current = false;
@@ -124,6 +124,39 @@ export function usePlayBilling(onPurchased: () => void) {
   const monthly = planFor(offers, 'monthly');
   const yearly = planFor(offers, 'yearly');
 
+  // Restore: a reinstall or a new phone keeps the Play subscription but the
+  // backend may never have seen this purchase token. Re-verify what Play has.
+  const restoring = useRef(false);
+  const restore = useCallback(async () => {
+    if (busy.current) return;
+    busy.current = true;
+    restoring.current = true;
+    setPurchasing(true);
+    setMessage(null);
+    try {
+      await getAvailablePurchases();
+    } catch {
+      restoring.current = false;
+      busy.current = false;
+      setPurchasing(false);
+      setMessage('Could not reach Google Play. Please try again.');
+    }
+  }, [getAvailablePurchases]);
+
+  useEffect(() => {
+    if (!restoring.current) return;
+    restoring.current = false;
+    const mine = availablePurchases.find((p) => p.productId === PLAY_SUBSCRIPTION_ID);
+    if (mine) {
+      void handlePurchase(mine);
+    } else {
+      busy.current = false;
+      setPurchasing(false);
+      setMessage('No Lily subscription found on this Google account.');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [availablePurchases]);
+
   const yearlySaving =
     monthly && yearly && monthly.priceMicros > 0
       ? Math.max(0, Math.round((1 - yearly.priceMicros / (monthly.priceMicros * 12)) * 100))
@@ -167,5 +200,6 @@ export function usePlayBilling(onPurchased: () => void) {
     purchasing,
     message,
     buy,
+    restore,
   };
 }

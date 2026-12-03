@@ -12,7 +12,7 @@ let introPlayed = false;
 export default function Index() {
   const { isLoaded, isSignedIn } = useAuth();
   const { hasCompletedOnboarding, isLoading, unreachable, retry } = useCheckOnboarding();
-  const { refresh } = useSubscription();
+  const { refresh, canStartSession, loading: subLoading } = useSubscription();
 
   const [introDone, setIntroDone] = useState(introPlayed);
 
@@ -34,7 +34,10 @@ export default function Index() {
     return <ConnectionRetry onRetry={retry} />;
   }
 
-  const ready = isLoaded && !isLoading && hasCompletedOnboarding !== null;
+  // Signed-in, onboarded people also need their plan status before routing:
+  // without a plan or trial they go to the paywall, not chat.
+  const needsPlanCheck = isSignedIn && hasCompletedOnboarding === true;
+  const ready = isLoaded && !isLoading && hasCompletedOnboarding !== null && (!needsPlanCheck || !subLoading);
   if (!introDone || !ready) {
     return <Intro ready={ready} onDone={finishIntro} />;
   }
@@ -45,6 +48,11 @@ export default function Index() {
 
   if (!hasCompletedOnboarding) {
     return <Redirect href="/(onboarding_form)/personal" />;
+  }
+
+  // No plan and no free trial: the paywall is the only way in.
+  if (!canStartSession) {
+    return <Redirect href="/paywall" />;
   }
 
   // Chat is the landing surface — there is no separate home screen in the design.

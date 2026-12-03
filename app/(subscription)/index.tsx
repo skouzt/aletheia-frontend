@@ -1,3 +1,4 @@
+import { BeforeYouGo } from '@/components/space/BeforeYouGo';
 import { Caption, Card, Footnote, NavBar, PillButton, Rise } from '@/components/space/ui';
 import { Lily2, LilyFonts } from '@/constants/lily';
 import { useSubscription } from '@/hooks/useSubscription';
@@ -81,6 +82,7 @@ export default function SubscriptionScreen() {
   const openPlay = () => {
     void Linking.openURL(PLAY_SUBSCRIPTIONS_URL);
   };
+  const [beforeYouGo, setBeforeYouGo] = useState(false);
 
   const hasPlan = sub.plan !== 'none';
   const isCancelled = sub.status === 'cancelled';
@@ -206,7 +208,7 @@ export default function SubscriptionScreen() {
                 <PillButton label="Change plan" onPress={openPlay} style={{ flex: 1 }} />
               )}
               {canCancel && (
-                <PillButton label="Cancel" variant="outline" onPress={openPlay} style={{ flex: 1 }} />
+                <PillButton label="Cancel" variant="outline" onPress={() => setBeforeYouGo(true)} style={{ flex: 1 }} />
               )}
             </View>
           </Card>
@@ -292,6 +294,7 @@ export default function SubscriptionScreen() {
               : `Plans are managed in Google Play. Cancelling keeps access until ${renewDate || 'the end of the period'}.`}
         </Footnote>
       </ScrollView>
+      <BeforeYouGo visible={beforeYouGo} onClose={() => setBeforeYouGo(false)} monthly={sub.plan === 'monthly'} />
     </View>
   );
 }

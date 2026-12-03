@@ -4,10 +4,13 @@ import { type Insights, useInsights } from '@/hooks/useInsights';
 import { useAuth } from '@/lib/auth';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { markSummariesFresh, shouldRevalidate } from '@/state/summariesFreshness';
-import { format } from 'date-fns';
+import { differenceInCalendarDays, format } from 'date-fns';
+import { BlurView } from 'expo-blur';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Pressable, RefreshControl, ScrollView, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
+import { Alert, Modal, Pressable, RefreshControl, ScrollView, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 const PAGE_SIZE = 10;
 
 const CACHE_KEY = (userId: string) => `sessions_cache_${userId}`;
@@ -21,6 +24,7 @@ type SessionRow = {
   title: string;
   summary: string;
   session_intensity: number;
+  reflection?: string | null;
 };
 
 interface SessionsCache {
@@ -40,9 +44,104 @@ function safeFormatDate(dateInput: any, formatStr: string): string {
   }
 }
 
-function encodeForUrl(text: string): string {
-  if (!text) return '';
-  return encodeURIComponent(text.replace(/\n/g, ' '));
+// "Today", "Yesterday", weekday for the last 6 days, else "Nov 25" (device-local time).
+function dayLabel(d: Date): string {
+  const n = differenceInCalendarDays(new Date(), d);
+  if (n === 0) return 'Today';
+  if (n === 1) return 'Yesterday';
+  if (n > 1 && n < 7) return format(d, 'EEEE');
+  return format(d, 'MMM d');
+}
+
+const SHEET_IN = Easing.bezier(0.22, 0.9, 0.3, 1);
+const SHEET_OUT = Easing.bezier(0.4, 0, 1, 1);
+
+type SheetData = { label: string; date: string; title: string; summary: string; reflection: string };
+
+function DaySheet({ data, onClose, onTalk }: { data: SheetData | null; onClose: () => void; onTalk: (title: string) => void }) {
+  const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const p = useSharedValue(0);
+  const [mounted, setMounted] = useState(false);
+  const [shown, setShown] = useState<SheetData | null>(null);
+  const closingRef = useRef(false);
+
+  useEffect(() => {
+    if (data) {
+      closingRef.current = false;
+      setShown(data);
+      setMounted(true);
+      p.value = 0;
+      p.value = withTiming(1, { duration: 380, easing: SHEET_IN });
+    } else if (mounted && !closingRef.current) {
+      closingRef.current = true;
+      p.value = withTiming(0, { duration: 260, easing: SHEET_OUT }, (fin) => {
+        if (fin) runOnJS(setMounted)(false);
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data]);
+
+  const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - p.value) * height }] }));
+  const backdropStyle = useAnimatedStyle(() => ({ opacity: p.value }));
+
+  if (!mounted || !shown) return null;
+  return (
+    <Modal transparent statusBarTranslucent animationType="none" visible onRequestClose={onClose}>
+      <View style={{ flex: 1, justifyContent: 'flex-end' }}>
+        <Animated.View style={[{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }, backdropStyle]}>
+          <Pressable accessibilityLabel="Close" style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.62)' }} onPress={onClose}>
+            <BlurView intensity={8} tint="dark" style={{ flex: 1 }} />
+          </Pressable>
+        </Animated.View>
+        <Animated.View
+          style={[
+            {
+              maxHeight: '90%',
+              backgroundColor: '#0B0B0B',
+              borderTopWidth: 1,
+              borderTopColor: 'rgba(255,255,255,0.08)',
+              borderTopLeftRadius: 28,
+              borderTopRightRadius: 28,
+              overflow: 'hidden',
+            },
+            sheetStyle,
+          ]}
+        >
+          <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={{ alignItems: 'center', paddingTop: 10, paddingBottom: 4 }}>
+            <View style={{ width: 38, height: 4, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.16)' }} />
+          </Pressable>
+          <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 10, paddingBottom: insets.bottom + 18 }}>
+            <Text style={{ fontSize: 12, fontFamily: LilyFonts.sans, color: '#737370' }}>{shown.label} · {shown.date}</Text>
+            <Text style={{ fontSize: 28, lineHeight: 32, fontFamily: LilyFonts.serif, color: Lily2.text, marginTop: 6 }}>{shown.title}</Text>
+            {!!shown.summary && (
+              <Text style={{ fontSize: 15, lineHeight: 24, fontFamily: LilyFonts.sans, color: '#CFCFCC', marginTop: 10 }}>{shown.summary}</Text>
+            )}
+            {!!shown.reflection && (
+              <View style={{ marginTop: 20, backgroundColor: '#141414', borderRadius: 20, paddingVertical: 16, paddingHorizontal: 18 }}>
+                <Text style={{ fontSize: 19, lineHeight: 27, fontFamily: LilyFonts.serif, color: '#EDEDEA' }}>{`\u201C${shown.reflection}\u201D`}</Text>
+              </View>
+            )}
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => onTalk(shown.title)}
+              style={({ pressed }) => ({
+                marginTop: shown.reflection ? 22 : 20,
+                height: 52,
+                borderRadius: 100,
+                backgroundColor: '#F1F0EA',
+                alignItems: 'center',
+                justifyContent: 'center',
+                transform: [{ scale: pressed ? 0.98 : 1 }],
+              })}
+            >
+              <Text style={{ fontSize: 14.5, fontFamily: LilyFonts.sansSemi, color: '#0A0A0A' }}>Talk about this</Text>
+            </Pressable>
+          </ScrollView>
+        </Animated.View>
+      </View>
+    </Modal>
+  );
 }
 
 const INSIGHT_TINTS = ['#E3BC7E', '#ACA6E0', '#8FB8D8']; // amber, lavender, sky (design tint())
@@ -150,6 +249,7 @@ export default function SessionSummariesScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [isReady, setIsReady] = useState(false);
   const router = useRouter();
+  const [sheet, setSheet] = useState<SheetData | null>(null);
   const { insights, refetchInsights } = useInsights();
 
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -395,28 +495,23 @@ export default function SessionSummariesScreen() {
                     const sessionDate = new Date(session.created_at || session.date);
                     if (isNaN(sessionDate.getTime())) return null;
                     const tint = TINTS[i % TINTS.length];
-                    const label = session.title || `Session on ${safeFormatDate(sessionDate, 'MMMM d')}`;
+                    const label = dayLabel(sessionDate);
+                    const title = session.title || `Session on ${safeFormatDate(sessionDate, 'MMMM d')}`;
 
                     return (
                       <Rise key={session.id} delay={Math.min(i, 6) * 60}>
                         <Pressable
                           accessibilityRole="button"
-                          accessibilityLabel={`${label}, ${safeFormatDate(sessionDate, 'MMMM d')}. View details`}
-                          onPress={() => {
-                            try {
-                              router.push({
-                                pathname: '/(expandleview)',
-                                params: {
-                                  date: session.created_at || session.date,
-                                  summary: encodeForUrl(session.summary),
-                                  intensity: String(session.session_intensity),
-                                  title: label,
-                                },
-                              });
-                            } catch {
-                              Alert.alert('Error', 'Failed to open session details');
-                            }
-                          }}
+                          accessibilityLabel={`${label}, ${title}. View details`}
+                          onPress={() =>
+                            setSheet({
+                              label,
+                              date: format(sessionDate, 'MMM d'),
+                              title,
+                              summary: session.summary,
+                              reflection: session.reflection ?? '',
+                            })
+                          }
                           style={({ pressed }) => ({
                             backgroundColor: pressed ? '#131313' : CARD_BG,
                             borderWidth: 1,
@@ -569,6 +664,14 @@ export default function SessionSummariesScreen() {
           <SummarySkeleton />
         )}
       </ScrollView>
+      <DaySheet
+        data={sheet}
+        onClose={() => setSheet(null)}
+        onTalk={(title) => {
+          setSheet(null);
+          router.navigate({ pathname: '/(chat)', params: { draft: `Can we talk more about ${title.toLowerCase()}?` } });
+        }}
+      />
     </View>
   );
 }

@@ -262,8 +262,6 @@ export default function SettingsScreen() {
           value: subscriptionValue,
           onPress: () => router.push('/(subscription)'),
         },
-        // Design row "Sessions & Usage" opens the Days screen.
-        { icon: '⏳', tint: 'sky', label: 'Sessions & Usage', onPress: () => router.push('/summary') },
       ],
     },
     {

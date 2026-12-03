@@ -146,93 +146,98 @@ a{color:#EDEDEA;text-decoration:none}a:hover{color:#FFFFFF}
 
 <sc-if value="{{ isChat }}" hint-placeholder-val="{{ true }}">
 <div style="position:absolute;inset:0;display:flex;flex-direction:column;animation:lScreen .45s cubic-bezier(.22,.9,.3,1) both">
-  <div style="flex:none;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 8px;display:flex;align-items:center;gap:10px">
-    <div onClick="{{ openMenu }}" style="width:40px;height:40px;flex:none;border-radius:50%;background:#161616;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;transition:background .2s,transform .15s" style-hover="background:#222" style-active="transform:scale(.92)">
-      <span style="width:15px;height:1.6px;border-radius:2px;background:#EDEDEA"></span>
-      <span style="width:15px;height:1.6px;border-radius:2px;background:#EDEDEA"></span>
+  <div style="flex:none;position:relative;z-index:2;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 10px;display:flex;align-items:center;gap:10px">
+    <div onClick="{{ openMenu }}" style="width:40px;height:40px;flex:none;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;transition:background .2s,transform .15s" style-hover="background:#161616" style-active="transform:scale(.92)">
+      <span style="width:16px;height:1.6px;border-radius:2px;background:#EDEDEA"></span>
+      <span style="width:10px;height:1.6px;border-radius:2px;background:#EDEDEA;margin-right:6px"></span>
     </div>
-    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px">
-      <div style="font-family:'Instrument Serif',Georgia,serif;font-size:21px;line-height:1">Lily</div>
+    <div style="flex:1;display:flex;align-items:center;justify-content:center;gap:8px">
+      <span style="font-family:'Instrument Serif',Georgia,serif;font-size:22px;line-height:1">Lily</span>
+      <sc-if value="{{ busy }}" hint-placeholder-val="{{ false }}">
+        <span style="width:5px;height:5px;border-radius:50%;background:#3FBF7F;animation:lBreathe 1.2s ease-in-out infinite"></span>
+      </sc-if>
     </div>
-    <div onClick="{{ newChat }}" style="width:40px;height:40px;flex:none;border-radius:50%;background:#161616;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,transform .15s" style-hover="background:#222" style-active="transform:scale(.92)">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EDEDEA" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.7c0 4.5-3.9 8.1-8.7 8.1a9.6 9.6 0 0 1-3-.5L4 20.6l1.5-3.6a7.8 7.8 0 0 1-1.7-4.8C3.8 7.7 7.7 4 12.5 4"></path><path d="M17.5 3.5v6M20.5 6.5h-6"></path></svg>
+    <div onClick="{{ newChat }}" style="width:40px;height:40px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,transform .15s" style-hover="background:#161616" style-active="transform:scale(.92)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#EDEDEA" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>
     </div>
   </div>
 
-  <div ref="{{ scrollRef }}" style="flex:1;overflow-y:auto;padding:8px 18px 14px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth">
+  <div ref="{{ scrollRef }}" style="flex:1;overflow-y:auto;padding:4px 20px 18px;display:flex;flex-direction:column;scroll-behavior:smooth">
     <sc-if value="{{ showStarters }}" hint-placeholder-val="{{ false }}">
-      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 10px 40px;text-align:center;animation:lRise .7s cubic-bezier(.22,.9,.3,1) both">
-        <span style="width:10px;height:10px;border-radius:50%;background:#3FBF7F;animation:lBreathe 3.6s ease-in-out infinite"></span>
-        <div style="font-family:'Instrument Serif',Georgia,serif;font-size:36px;line-height:1.1;letter-spacing:-.3px;text-wrap:balance">{{ greetLine }}</div>
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:0 2px 6px">
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <sc-for list="{{ starters }}" as="s" hint-placeholder-count="3">
+            <div onClick="{{ s.pick }}" style="display:flex;align-items:center;gap:8px;height:38px;padding:0 15px;border-radius:100px;border:1px solid rgba(255,255,255,.1);font-size:13.5px;color:#CFCFCC;cursor:pointer;white-space:nowrap;transition:background .2s,transform .15s;animation:lRise .45s ease both;animation-delay:{{ s.delay }}" style-hover="background:rgba(255,255,255,.05)" style-active="transform:scale(.95)">
+              <span style="width:6px;height:6px;border-radius:50%;background:{{ s.dot }}"></span>
+              <span>{{ s.label }}</span>
+            </div>
+          </sc-for>
+        </div>
       </div>
     </sc-if>
+
     <sc-if value="{{ hasConvo }}" hint-placeholder-val="{{ true }}">
       <div style="flex:1 0 0"></div>
-      <sc-for list="{{ messages }}" as="m" hint-placeholder-count="3">
-        <sc-if value="{{ m.isLily }}" hint-placeholder-val="{{ true }}">
-          <div style="display:flex;flex-direction:column;align-items:flex-start;animation:lRise .45s cubic-bezier(.22,.9,.3,1) both">
-            <div style="font-size:16px;line-height:1.65;color:#EDEDEA;padding:2px 2px;text-wrap:pretty;white-space:pre-wrap">{{ m.shown }}<sc-if value="{{ m.revealing }}" hint-placeholder-val="{{ false }}"><span style="display:inline-block;width:7px;height:15px;margin-left:2px;vertical-align:-2px;border-radius:2px;background:#EDEDEA;animation:lCaret 1s steps(1) infinite"></span></sc-if></div>
-            <sc-if value="{{ m.showActions }}" hint-placeholder-val="{{ false }}">
-              <div style="display:flex;gap:2px;margin-top:4px;animation:lFade .4s ease both">
-                <div onClick="{{ m.copy }}" style="width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s" style-hover="background:rgba(255,255,255,.06)">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8A8A87" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="3"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg>
+      <div style="display:flex;flex-direction:column;gap:22px">
+        <sc-for list="{{ messages }}" as="m" hint-placeholder-count="3">
+          <sc-if value="{{ m.isLily }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;flex-direction:column;align-items:flex-start;padding-right:28px;animation:lRise .5s cubic-bezier(.22,.9,.3,1) both">
+              <div style="font-family:'Instrument Serif',Georgia,serif;font-size:21px;line-height:1.42;letter-spacing:.05px;color:#EDEDEA;text-wrap:pretty;white-space:pre-wrap">{{ m.shown }}<sc-if value="{{ m.revealing }}" hint-placeholder-val="{{ false }}"><span style="display:inline-block;width:6px;height:6px;margin-left:5px;vertical-align:middle;border-radius:50%;background:#3FBF7F;animation:lBreathe 1s ease-in-out infinite"></span></sc-if></div>
+              <sc-if value="{{ m.showActions }}" hint-placeholder-val="{{ false }}">
+                <div style="display:flex;gap:2px;margin-top:8px;margin-left:-8px;animation:lFade .4s ease both">
+                  <div onClick="{{ m.copy }}" style="width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s" style-hover="background:rgba(255,255,255,.06)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#737370" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="3"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg>
+                  </div>
+                  <div onClick="{{ m.retry }}" style="width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s" style-hover="background:rgba(255,255,255,.06)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#737370" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"></path></svg>
+                  </div>
                 </div>
-                <div onClick="{{ m.retry }}" style="width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s" style-hover="background:rgba(255,255,255,.06)">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8A8A87" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.4-5.7M20 4v5h-5"></path></svg>
-                </div>
-              </div>
-            </sc-if>
+              </sc-if>
+            </div>
+          </sc-if>
+          <sc-if value="{{ m.isUser }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;padding-left:44px;animation:lRise .4s cubic-bezier(.22,.9,.3,1) both">
+              <sc-if value="{{ m.hasImg }}" hint-placeholder-val="{{ false }}">
+                <img src="{{ m.img }}" alt="Shared photo" style="max-width:70%;max-height:240px;border-radius:20px;object-fit:cover;border:1px solid rgba(255,255,255,.07)"></img>
+              </sc-if>
+              <sc-if value="{{ m.hasText }}" hint-placeholder-val="{{ true }}">
+                <div style="background:#1A1A1A;border-radius:22px 22px 6px 22px;padding:11px 16px;font-size:15px;line-height:1.55;color:#DADAD6;text-wrap:pretty;white-space:pre-wrap">{{ m.text }}</div>
+              </sc-if>
+            </div>
+          </sc-if>
+        </sc-for>
+        <sc-if value="{{ typing }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;gap:6px;align-items:center;height:28px;animation:lFade .3s ease both">
+            <span style="width:6px;height:6px;border-radius:50%;background:#3FBF7F;animation:lDot 1.3s ease-in-out infinite"></span>
+            <span style="width:6px;height:6px;border-radius:50%;background:#3FBF7F;animation:lDot 1.3s ease-in-out .16s infinite"></span>
+            <span style="width:6px;height:6px;border-radius:50%;background:#3FBF7F;animation:lDot 1.3s ease-in-out .32s infinite"></span>
           </div>
         </sc-if>
-        <sc-if value="{{ m.isUser }}" hint-placeholder-val="{{ false }}">
-          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;animation:lRise .4s cubic-bezier(.22,.9,.3,1) both">
-            <sc-if value="{{ m.hasImg }}" hint-placeholder-val="{{ false }}">
-              <img src="{{ m.img }}" alt="Shared photo" style="max-width:62%;max-height:240px;border-radius:18px;object-fit:cover;border:1px solid rgba(255,255,255,.07)"></img>
-            </sc-if>
-            <sc-if value="{{ m.hasText }}" hint-placeholder-val="{{ true }}">
-              <div style="max-width:82%;background:#1E1E1E;border-radius:18px;padding:10px 15px;font-size:15.5px;line-height:1.55;color:#EDEDEA;text-wrap:pretty;white-space:pre-wrap">{{ m.text }}</div>
-            </sc-if>
-          </div>
-        </sc-if>
-      </sc-for>
-      <sc-if value="{{ typing }}" hint-placeholder-val="{{ false }}">
-        <div style="padding:6px 2px;animation:lFade .3s ease both">
-          <span style="display:block;width:12px;height:12px;border-radius:50%;background:#3FBF7F;animation:lBreathe 1.2s ease-in-out infinite"></span>
-        </div>
-      </sc-if>
+      </div>
     </sc-if>
   </div>
 
-  <div style="flex:none;padding:4px 12px calc(env(safe-area-inset-bottom,0px) + 12px)">
+  <div style="flex:none;padding:6px 12px calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;justify-content:center">
     <input ref="{{ fileRef }}" type="file" accept="image/*" onChange="{{ onFile }}" style="display:none"></input>
-    <div style="background:#141414;border:1px solid rgba(255,255,255,.09);border-radius:24px;padding:12px 10px 10px 16px;box-shadow:0 -8px 30px rgba(0,0,0,.5);transition:border-color .2s" style-focus-within="border-color:rgba(255,255,255,.18)">
-      <textarea ref="{{ inputRef }}" value="{{ draft }}" onChange="{{ onDraft }}" onKeyDown="{{ onKey }}" onFocus="{{ onFocus }}" onBlur="{{ onBlur }}" placeholder="Talk to Lily" rows="{{ 1 }}" enterKeyHint="send" style="display:block;width:100%;resize:none;border:none;outline:none;background:transparent;font-size:16px;line-height:1.5;color:#EDEDEA;padding:2px 0;max-height:140px;min-height:26px"></textarea>
-      <div style="display:flex;align-items:center;gap:6px;margin-top:10px">
-        <div onClick="{{ pickFile }}" style="width:34px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;transition:background .2s,transform .15s" style-hover="background:rgba(255,255,255,.06)" style-active="transform:scale(.9)">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#CFCFCC" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(-10deg)"><rect x="3" y="4.5" width="18" height="15" rx="3.5"></rect><circle cx="8.6" cy="10" r="1.6"></circle><path d="M3.6 16.6l4.6-4.2a2 2 0 0 1 2.7 0l3.5 3.2m0 0l2-1.8a2 2 0 0 1 2.7 0l1.4 1.3"></path></svg>
+    <div style="display:flex;align-items:flex-end;gap:4px;background:#151515;border:1px solid rgba(255,255,255,.08);border-radius:26px;padding:6px;transition:width .35s cubic-bezier(.22,.9,.3,1),border-color .2s;width:{{ barWidth }};border-color:{{ barBorder }}">
+      <div onClick="{{ pickFile }}" style="width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;transition:background .2s,transform .15s" style-hover="background:rgba(255,255,255,.07)" style-active="transform:scale(.9)">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#B5B5B1" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="transform:rotate(-10deg)"><rect x="3" y="4.5" width="18" height="15" rx="3.5"></rect><circle cx="8.6" cy="10" r="1.6"></circle><path d="M3.6 16.6l4.6-4.2a2 2 0 0 1 2.7 0l3.5 3.2m0 0l2-1.8a2 2 0 0 1 2.7 0l1.4 1.3"></path></svg>
+      </div>
+      <textarea ref="{{ inputRef }}" value="{{ draft }}" onChange="{{ onDraft }}" onKeyDown="{{ onKey }}" onFocus="{{ onFocus }}" onBlur="{{ onBlur }}" placeholder="{{ placeholder }}" rows="{{ 1 }}" enterKeyHint="send" style="flex:1;min-width:0;display:block;resize:none;border:none;outline:none;background:transparent;font-size:16px;line-height:1.45;color:#EDEDEA;padding:9px 4px;max-height:140px;min-height:38px"></textarea>
+      <sc-if value="{{ hasDraft }}" hint-placeholder-val="{{ false }}">
+        <div onClick="{{ send }}" style="width:38px;height:38px;border-radius:50%;background:#F1F0EA;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;animation:lPop .22s cubic-bezier(.3,1.4,.5,1) both;transition:transform .15s" style-active="transform:scale(.9)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>
         </div>
-        <span style="flex:1"></span>
-        <div onClick="{{ toggleMic }}" style="position:relative;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;transition:background .25s,transform .15s;background:{{ micBg }}" style-active="transform:scale(.9)">
+      </sc-if>
+      <sc-if value="{{ noDraft }}" hint-placeholder-val="{{ true }}">
+        <div onClick="{{ toggleMic }}" style="position:relative;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;animation:lPop .22s ease both;transition:background .25s,transform .15s;background:{{ micBg }}" style-active="transform:scale(.9)">
           <sc-if value="{{ listening }}" hint-placeholder-val="{{ false }}">
-            <span style="position:absolute;inset:0;border-radius:10px;border:1.5px solid #3FBF7F;animation:lPulse 1.4s ease-out infinite"></span>
+            <span style="position:absolute;inset:0;border-radius:50%;border:1.5px solid #3FBF7F;animation:lPulse 1.4s ease-out infinite"></span>
           </sc-if>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="{{ micStroke }}" stroke-width="1.7" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"></path></svg>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="{{ micStroke }}" stroke-width="1.7" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"></path></svg>
         </div>
-        <div onClick="{{ send }}" style="width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;transition:background .25s,transform .15s,opacity .25s;background:{{ sendBg }};opacity:{{ sendOp }}" style-active="transform:scale(.9)">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"></path></svg>
-        </div>
-      </div>
+      </sc-if>
     </div>
-    <sc-if value="{{ showStarters }}" hint-placeholder-val="{{ false }}">
-      <div style="display:flex;gap:8px;overflow-x:auto;padding:12px 2px 0">
-        <sc-for list="{{ starters }}" as="s" hint-placeholder-count="3">
-          <div onClick="{{ s.pick }}" style="flex:none;display:flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:100px;border:1px solid rgba(255,255,255,.1);font-size:13px;color:#CFCFCC;cursor:pointer;white-space:nowrap;transition:background .2s,transform .15s;animation:lRise .45s ease both;animation-delay:{{ s.delay }}" style-hover="background:rgba(255,255,255,.05)" style-active="transform:scale(.95)">
-            <span style="width:6px;height:6px;border-radius:50%;background:{{ s.dot }}"></span>
-            <span>{{ s.label }}</span>
-          </div>
-        </sc-for>
-      </div>
-    </sc-if>
   </div>
 </div>
 </sc-if>
@@ -991,6 +996,11 @@ class Component extends DCLogic {
       }),
       typing: s.typing,
       greetLine: (() => { const h = new Date().getHours(); return (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ', ' + ((s.name || '').split(' ')[0] || 'friend') + '.'; })(),
+      busy: s.typing || !!s.reveal,
+      dateLine: new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' }),
+      lastTitle: (this.daysData[0] && this.daysData[0].title) || 'Where we left off',
+      continueLast: () => { const tt = (this.daysData[0] && this.daysData[0].title) || 'last time'; this.haptic(6); this.setState({ draft: 'Can we pick up on ' + tt.toLowerCase() + '?' }, () => { const el = this.inputRef.current; if (el) el.focus(); }); },
+      barBorder: (s.focused || s.draft) ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.08)',
       hasConvo: !(s.messages.length <= 1 && !s.typing && !s.draft),
       sendBg: s.draft.trim() ? '#F1F0EA' : '#2A2A2A',
       sendOp: s.draft.trim() ? 1 : .55,
@@ -1009,11 +1019,11 @@ class Component extends DCLogic {
       onFocus: () => this.setState({ focused: true }),
       onBlur: () => this.setState({ focused: false }),
       hasDraft: s.draft.trim().length > 0, noDraft: s.draft.trim().length === 0,
-      barWidth: (s.focused || s.draft || s.listening) ? '100%' : '80%',
+      barWidth: (s.focused || s.draft || s.listening) ? '100%' : '86%',
       placeholder: (s.focused || s.draft) ? 'Tell Lily what’s on your mind' : 'Message Lily',
       send: this.send, newChat: this.newChat,
       toggleMic: this.toggleMic, listening: s.listening,
-      micBg: s.listening ? 'rgba(63,191,127,.16)' : 'transparent',
+      micBg: s.listening ? 'rgba(63,191,127,.16)' : '#262626',
       micStroke: s.listening ? '#7FCFA3' : '#EDEDEA',
       pickFile: () => { const el = this.fileRef.current; if (el) el.click(); },
       onFile: this.onFile,

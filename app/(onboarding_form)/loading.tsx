@@ -1,5 +1,4 @@
 import { Lily2, LilyFonts } from '@/constants/lily';
-import { useSubscription } from '@/hooks/useSubscription';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Text, View } from 'react-native';
@@ -7,10 +6,6 @@ import { Animated, Text, View } from 'react-native';
 /** Breathing beat between finishing onboarding and landing in the conversation. */
 const LoadingScreen = () => {
   const router = useRouter();
-  const { canStartSession } = useSubscription();
-  // Read at the moment of leaving, not when the timers were set up.
-  const canStartRef = useRef(canStartSession);
-  canStartRef.current = canStartSession;
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const textOpacity = useRef(new Animated.Value(1)).current;
   const subTextOpacity = useRef(new Animated.Value(0)).current;
@@ -41,8 +36,7 @@ const LoadingScreen = () => {
     }, 3200);
 
     const timer4 = setTimeout(() => {
-      // A new account has no plan yet: the free-trial paywall comes before chat.
-      router.replace(canStartRef.current ? '/(chat)' : '/paywall');
+      router.replace('/(chat)');
     }, 5000);
 
     return () => {

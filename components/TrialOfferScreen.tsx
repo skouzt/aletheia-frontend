@@ -2,11 +2,10 @@ import { Rise } from '@/components/entry/parts';
 import { Lily2, LilyFonts } from '@/constants/lily';
 import { BillingInterval } from '@/constants/billing';
 import { usePlayBilling } from '@/hooks/usePlayBilling';
-import { useAuth } from '@/lib/auth';
 import { useSubscription } from '@/hooks/useSubscription';
 import { useRouter } from 'expo-router';
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, BackHandler, Pressable, ScrollView, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
@@ -105,17 +104,7 @@ function PlanCard({
 export default function TrialOfferScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { refresh, canStartSession, unknown: planUnknown, loading: subLoading } = useSubscription();
-  const { signOut } = useAuth();
-  // No plan and no trial = no way into chat, so no way out of the paywall
-  // except buying, restoring, or signing out.
-  const required = !subLoading && !canStartSession && !planUnknown;
-  // Android back must not slip past a required paywall into chat.
-  useEffect(() => {
-    if (!required) return;
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => true);
-    return () => sub.remove();
-  }, [required]);
+  const { refresh } = useSubscription();
   const { plans, yearlySaving, loading, unavailable, purchasing, message, buy, restore } = usePlayBilling(
     async () => {
       await refresh();
@@ -134,8 +123,8 @@ export default function TrialOfferScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: Lily2.ground }}>
-      {/* Close only for people who can already chat (e.g. browsing plans from
-          the menu). Without a plan or trial the paywall is the way in. */}
+      {/* Close — always available. Chat itself still needs a plan or trial:
+          the backend refuses messages and this paywall opens again. */}
       <View
         style={{
           paddingTop: Math.max(insets.top, 20) + 14,
@@ -149,7 +138,6 @@ export default function TrialOfferScreen() {
           accessibilityRole="button"
           accessibilityLabel="Close"
           hitSlop={8}
-          disabled={required}
           style={({ pressed }) => ({
             width: 38,
             height: 38,
@@ -157,7 +145,6 @@ export default function TrialOfferScreen() {
             alignItems: 'center',
             justifyContent: 'center',
             backgroundColor: pressed ? Lily2.surfacePressed : Lily2.surfaceButton,
-            opacity: required ? 0 : 1,
           })}
         >
           <CloseIcon />
@@ -317,22 +304,6 @@ export default function TrialOfferScreen() {
           <Pressable onPress={restore} disabled={purchasing} accessibilityRole="button" hitSlop={10} style={{ paddingVertical: 8, paddingHorizontal: 4 }}>
             <Text style={{ fontSize: 12.5, fontFamily: LilyFonts.sansMedium, color: Lily2.textSecondary }}>Restore purchase</Text>
           </Pressable>
-          {required && (
-            <>
-              <Text style={{ fontSize: 12.5, color: Lily2.textGhost }}>·</Text>
-              <Pressable
-                onPress={async () => {
-                  await signOut();
-                  router.replace('/(auth)/auth');
-                }}
-                accessibilityRole="button"
-                hitSlop={10}
-                style={{ paddingVertical: 8, paddingHorizontal: 4 }}
-              >
-                <Text style={{ fontSize: 12.5, fontFamily: LilyFonts.sansMedium, color: Lily2.textSecondary }}>Sign out</Text>
-              </Pressable>
-            </>
-          )}
         </View>
       </View>
     </View>

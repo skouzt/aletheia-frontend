@@ -6,38 +6,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { markSummariesFresh, shouldRevalidate } from '@/state/summariesFreshness';
 import { format } from 'date-fns';
 import { useFocusEffect, useRouter } from 'expo-router';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Pressable, RefreshControl, ScrollView, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
-import {
-  createAnimatedComponent,
-  useAnimatedProps,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
-import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
-
-const CHART_HEIGHT = 104;
-const CHART_WIDTH = 472;
 const PAGE_SIZE = 10;
 
 const CACHE_KEY = (userId: string) => `sessions_cache_${userId}`;
 const LAST_REFRESH_KEY = (userId: string) => `last_refresh_${userId}`;
 const MIN_REFRESH_INTERVAL_MS = 30000;
-
-const AnimatedPath = createAnimatedComponent(Path);
-
-const INTENSITY_MAP = [
-  { label: 'Too much' },
-  { label: 'Anxious' },
-  { label: 'Overwhelmed' },
-  { label: 'Strained' },
-  { label: 'Heavy' },
-  { label: 'Uneasy' },
-  { label: 'Neutral' },
-  { label: 'Light' },
-  { label: 'Okay' },
-  { label: 'At ease' },
-];
 
 type SessionRow = {
   id: string;
@@ -48,20 +23,10 @@ type SessionRow = {
   session_intensity: number;
 };
 
-type JourneyPoint = {
-  date: string;
-  intensity: number;
-};
-
 interface SessionsCache {
   sessions: SessionRow[];
-  journey: JourneyPoint[];
   hasMore: boolean;
   fetchedAt: number;
-}
-
-function intensityToY(intensity: number) {
-  return CHART_HEIGHT - (intensity / 10) * CHART_HEIGHT;
 }
 
 function safeFormatDate(dateInput: any, formatStr: string): string {
@@ -102,7 +67,7 @@ function InsightsSection({ insights }: { insights: Insights | null }) {
   if (!insights.insights.length) return null;
   return (
     <View>
-      <Text style={sectionTitle}>Insights from Lily</Text>
+      <Text style={[sectionTitle, { paddingTop: 22 }]}>Insights from Lily</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: 18, paddingBottom: 4 }}>
         {insights.insights.map((c, i) => {
           const t = INSIGHT_TINTS[Math.min(i, 2)];
@@ -163,14 +128,8 @@ export async function addSessionToCache(userId: string, newSession: SessionRow) 
       ? [newSession, ...JSON.parse(cached).sessions].slice(0, 10)
       : [newSession];
 
-    const updatedJourney = updatedSessions
-      .slice()
-      .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
-      .map((s: SessionRow) => ({ date: s.created_at, intensity: s.session_intensity }));
-
     const updatedCache: SessionsCache = {
       sessions: updatedSessions,
-      journey: updatedJourney,
       hasMore: updatedSessions.length >= 10,
       fetchedAt: Date.now(),
     };
@@ -183,7 +142,6 @@ export async function addSessionToCache(userId: string, newSession: SessionRow) 
 
 export default function SessionSummariesScreen() {
   const { userId, getToken } = useAuth();
-  const [journey, setJourney] = useState<JourneyPoint[]>([]);
   const [sessions, setSessions] = useState<SessionRow[]>([]);
   const [page, setPage] = useState(0);
   const [hasMore, setHasMore] = useState(true);
@@ -220,19 +178,6 @@ export default function SessionSummariesScreen() {
     }, []),
   );
 
-  const chartProgress = useSharedValue(0);
-
-  useEffect(() => {
-    if (journey.length > 1) {
-      chartProgress.value = 0;
-      chartProgress.value = withTiming(1, { duration: 900 });
-    }
-  }, [journey, chartProgress]);
-
-  const animatedProps = useAnimatedProps(() => ({
-    strokeDashoffset: (1 - chartProgress.value) * 1000,
-  }));
-
   useEffect(() => {
     return () => {
       isMounted.current = false;
@@ -263,7 +208,6 @@ export default function SessionSummariesScreen() {
       const parsed: SessionsCache = JSON.parse(cached);
       if (!isMounted.current) return null;
       setSessions(parsed.sessions);
-      setJourney(parsed.journey);
       setHasMore(parsed.hasMore);
       setHasSessions(parsed.sessions.length > 0);
       return parsed;
@@ -321,41 +265,20 @@ export default function SessionSummariesScreen() {
             if (!isMounted.current) return false;
             setSessions([]);
             setHasSessions(false);
-            setJourney([]);
           }
           setHasMore(false);
           return false;
         }
 
         if (pageNumber === 0) {
-          const journeyRes = await fetch(
-            `${process.env.EXPO_PUBLIC_API_URL}/api/v1/therapy/journey`,
-            {
-              headers: {
-                Authorization: `Bearer ${token}`,
-                'Content-Type': 'application/json',
-                'ngrok-skip-browser-warning': 'true',
-              },
-              signal: abortControllerRef.current.signal,
-            },
-          );
-
-          let journeyData: JourneyPoint[] = [];
-          if (journeyRes.ok) {
-            const journeyJson = await journeyRes.json();
-            journeyData = journeyJson.journey || [];
-          }
-
           if (!isMounted.current) return false;
 
           setSessions(sessionsData.sessions);
-          setJourney(journeyData);
           setHasMore(sessionsData.has_more);
           setHasSessions(true);
 
           await saveToCache({
             sessions: sessionsData.sessions.slice(0, 10),
-            journey: journeyData,
             hasMore: sessionsData.has_more,
             fetchedAt: Date.now(),
           });
@@ -437,14 +360,6 @@ export default function SessionSummariesScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId]);
 
-  const journeyPath = useMemo(() => {
-    if (!journey || journey.length < 2) return '';
-    const stepX = CHART_WIDTH / Math.max(1, journey.length - 1);
-    return journey
-      .map((p, i) => `${i === 0 ? 'M' : 'L'} ${i * stepX} ${intensityToY(p.intensity)}`)
-      .join(' ');
-  }, [journey]);
-
   const topPad = useMenuClearance();
 
   return (
@@ -468,80 +383,6 @@ export default function SessionSummariesScreen() {
 
         {isReady ? (
           <>
-            {journey.length >= 2 && (
-              <View>
-                <Text style={sectionTitle}>Your Emotional Journey</Text>
-                <View
-                  style={{
-                    marginHorizontal: 18,
-                    backgroundColor: CARD_BG,
-                    borderWidth: 1,
-                    borderColor: 'rgba(255,255,255,0.07)',
-                    borderRadius: 22,
-                    paddingTop: 14,
-                    paddingHorizontal: 13,
-                    paddingBottom: 10,
-                  }}
-                >
-                  <Svg
-                    width="100%"
-                    height={CHART_HEIGHT}
-                    viewBox={`-3 0 ${CHART_WIDTH + 6} ${CHART_HEIGHT}`}
-                    preserveAspectRatio="none"
-                  >
-                    <Defs>
-                      <LinearGradient
-                        id="lilyJourney"
-                        x1="0"
-                        y1="0"
-                        x2="0"
-                        y2={CHART_HEIGHT}
-                        gradientUnits="userSpaceOnUse"
-                      >
-                        <Stop offset="0" stopColor={Lily2.accent} stopOpacity="0.22" />
-                        <Stop offset="1" stopColor={Lily2.accent} stopOpacity="0" />
-                      </LinearGradient>
-                    </Defs>
-                    <Path d={`${journeyPath} V ${CHART_HEIGHT} H 0 Z`} fill="url(#lilyJourney)" />
-                    <AnimatedPath
-                      d={journeyPath}
-                      stroke={Lily2.accent}
-                      strokeWidth="2.4"
-                      strokeLinecap="round"
-                      fill="none"
-                      strokeDasharray="1000"
-                      animatedProps={animatedProps}
-                    />
-                    <Circle cx={0} cy={intensityToY(journey[0].intensity)} r={4} fill={Lily2.accent} />
-                    <Circle
-                      cx={CHART_WIDTH}
-                      cy={intensityToY(journey[journey.length - 1].intensity)}
-                      r={4}
-                      fill={Lily2.accent}
-                    />
-                  </Svg>
-
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      justifyContent: 'space-between',
-                      paddingTop: 4,
-                      paddingHorizontal: 4,
-                    }}
-                  >
-                    {journey.slice(-7).map((p, i) => (
-                      <Text
-                        key={i}
-                        style={{ fontSize: 10, fontFamily: LilyFonts.sansSemi, color: Lily2.textFaint }}
-                      >
-                        {safeFormatDate(p.date, 'EEE')}
-                      </Text>
-                    ))}
-                  </View>
-                </View>
-              </View>
-            )}
-
             <InsightsSection insights={insights} />
 
             {sessions.length > 0 && (

@@ -35,8 +35,11 @@ function isoDays(p: string): number {
 
 function planFor(offers: Offer[], basePlan: BillingInterval): PlanView | null {
   const mine = offers.filter((o) => o.basePlanIdAndroid === basePlan && o.offerTokenAndroid);
-  const base = mine.find((o) => !o.id);
-  const trial = mine.find((o) => o.id?.includes('trial'));
+  // Play only lists offers this user is eligible for. The base plan's entry
+  // carries no offer id (or the base plan id itself, depending on the library
+  // version) — anything that isn't a trial counts as the regular price.
+  const trial = mine.find((o) => o.id?.toLowerCase().includes('trial'));
+  const base = mine.find((o) => o !== trial && !o.id?.toLowerCase().includes('trial'));
   const chosen = trial ?? base;
   if (!chosen) return null;
 

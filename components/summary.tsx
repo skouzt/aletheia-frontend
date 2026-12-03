@@ -1,12 +1,13 @@
 import { CARD_BG, DisplayTitle, Rise, useMenuClearance } from '@/components/space/ui';
 import { Lily2, LilyFonts } from '@/constants/lily';
+import { type Insights, useInsights } from '@/hooks/useInsights';
 import { useAuth } from '@/lib/auth';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { markSummariesFresh, shouldRevalidate } from '@/state/summariesFreshness';
 import { format } from 'date-fns';
 import { useFocusEffect, useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Pressable, RefreshControl, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Pressable, RefreshControl, ScrollView, Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import {
   createAnimatedComponent,
   useAnimatedProps,
@@ -79,10 +80,53 @@ function encodeForUrl(text: string): string {
   return encodeURIComponent(text.replace(/\n/g, ' '));
 }
 
-// Insights from Lily ("Patterns Noticed" / "Key Takeaways"): the insights backend
-// route is not live yet and nothing here carries insight data, so the section is
-// omitted rather than shown as "coming soon" placeholders. Re-add above the
-// sessions list once the route exists.
+const INSIGHT_TINTS = ['#E3BC7E', '#ACA6E0', '#8FB8D8']; // amber, lavender, sky (design tint())
+
+function rgba(hex: string, a: number) {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
+}
+
+function InsightsSection({ insights }: { insights: Insights | null }) {
+  const { width } = useWindowDimensions();
+  const cardW = Math.min(300, width * 0.78);
+  if (!insights) return null;
+  if (!insights.ready) {
+    const n = insights.sessions_needed;
+    return (
+      <Text style={{ fontSize: 13, fontFamily: LilyFonts.sans, color: Lily2.textMuted, paddingTop: 22, paddingHorizontal: 18 }}>
+        Lily starts noticing patterns after {n} more conversation{n === 1 ? '' : 's'}.
+      </Text>
+    );
+  }
+  if (!insights.insights.length) return null;
+  return (
+    <View>
+      <Text style={sectionTitle}>Insights from Lily</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingHorizontal: 18, paddingBottom: 4 }}>
+        {insights.insights.map((c, i) => {
+          const t = INSIGHT_TINTS[Math.min(i, 2)];
+          return (
+            <Rise key={`${c.kind}-${i}`} delay={i * 80} style={{ width: cardW }}>
+              <View style={{ backgroundColor: rgba(t, 0.06), borderWidth: 1, borderColor: rgba(t, 0.14), borderRadius: 22, padding: 16 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 11 }}>
+                  <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: rgba(t, 0.16), alignItems: 'center', justifyContent: 'center' }}>
+                    <Text style={{ fontSize: 16 }}>{c.icon}</Text>
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ fontSize: 15, fontFamily: LilyFonts.sansSemi, color: Lily2.text }}>{c.title}</Text>
+                    {!!c.meta && <Text style={{ fontSize: 11.5, fontFamily: LilyFonts.sans, color: Lily2.textMuted, marginTop: 1 }}>{c.meta}</Text>}
+                  </View>
+                </View>
+                <Text style={{ fontSize: 13.5, lineHeight: 21.6, fontFamily: LilyFonts.sans, color: '#B5B5B1', marginTop: 12 }}>{c.body}</Text>
+              </View>
+            </Rise>
+          );
+        })}
+      </ScrollView>
+    </View>
+  );
+}
 
 const TINTS = ['#E0A3A0', '#8FB8D8', '#8FBF9F']; // rose, sky, sage — cycled per session
 
@@ -148,6 +192,7 @@ export default function SessionSummariesScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [isReady, setIsReady] = useState(false);
   const router = useRouter();
+  const { insights, refetchInsights } = useInsights();
 
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isMounted = useRef(true);
@@ -373,9 +418,9 @@ export default function SessionSummariesScreen() {
       return;
     }
     setRefreshing(true);
-    await fetchFromBackend(0, true);
+    await Promise.all([fetchFromBackend(0, true), refetchInsights()]);
     setRefreshing(false);
-  }, [checkRefreshRateLimit, fetchFromBackend]);
+  }, [checkRefreshRateLimit, fetchFromBackend, refetchInsights]);
 
   const loadMore = useCallback(async () => {
     if (!hasMore || loading) return;
@@ -496,6 +541,8 @@ export default function SessionSummariesScreen() {
                 </View>
               </View>
             )}
+
+            <InsightsSection insights={insights} />
 
             {sessions.length > 0 && (
               <View>

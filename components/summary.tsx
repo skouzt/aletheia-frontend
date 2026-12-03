@@ -410,6 +410,7 @@ export default function SessionSummariesScreen() {
                                   date: session.created_at || session.date,
                                   summary: encodeForUrl(session.summary),
                                   intensity: String(session.session_intensity),
+                                  title: label,
                                 },
                               });
                             } catch {

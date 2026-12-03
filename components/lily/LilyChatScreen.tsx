@@ -15,7 +15,7 @@ import { markSummariesStale } from "@/state/summariesFreshness";
 import { useAuth } from "@/lib/auth";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Alert,
@@ -308,6 +308,17 @@ export default function LilyChatScreen() {
   const [messages, setMessages] = useState<ChatMessage[]>(OPENING_THREAD);
   const [historyError, setHistoryError] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
+  // "Talk about this" on a past session arrives here with the question
+  // pre-filled; it is put in the box (not sent), then cleared from the URL so
+  // it doesn't come back on the next visit.
+  const { draft: incomingDraft } = useLocalSearchParams<{ draft?: string }>();
+  useEffect(() => {
+    if (!incomingDraft) return;
+    setDraft(incomingDraft);
+    router.setParams({ draft: undefined });
+    setTimeout(() => inputRef.current?.focus(), 350);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [incomingDraft]);
   const [attachment, setAttachment] = useState<string | null>(null);
   const [revealId, setRevealId] = useState<string | null>(null);
   const [typing, setTyping] = useState(false);

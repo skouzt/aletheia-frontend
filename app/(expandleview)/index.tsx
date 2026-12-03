@@ -35,11 +35,19 @@ function getEmotionInfo(intensity: any) {
 export default function ExpandViewScreen() {
   const router = useRouter();
   const [isVisible, setIsVisible] = useState(true);
-  const { date, summary, intensity } = useLocalSearchParams<{
+  const { date, summary, intensity, title } = useLocalSearchParams<{
     date?: string;
     summary?: string;
     intensity?: string;
+    title?: string;
   }>();
+
+  // Design `continueFromSession`: back to chat with the question pre-filled,
+  // so the person can edit it before sending.
+  const talkAboutThis = () => {
+    const topic = (title || 'this conversation').trim().toLowerCase();
+    router.navigate({ pathname: '/(chat)', params: { draft: `Can we talk more about ${topic}?` } });
+  };
 
   const intensityValue = Math.min(Math.max(Number(intensity || 0), 0), 10);
   const emotion = getEmotionInfo(intensity);
@@ -253,6 +261,24 @@ export default function ExpandViewScreen() {
                       : 'Detailed summary will be available soon.'}
                   </Text>
                 </View>
+
+                <TouchableOpacity
+                  onPress={talkAboutThis}
+                  activeOpacity={0.85}
+                  accessibilityRole="button"
+                  style={{
+                    marginTop: 22,
+                    height: 52,
+                    borderRadius: 100,
+                    backgroundColor: Lily2.cta,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Text style={{ fontSize: 14.5, fontFamily: LilyFonts.sansSemi, color: Lily2.ctaText }}>
+                    Talk about this
+                  </Text>
+                </TouchableOpacity>
               </View>
             </ScrollView>
           </SafeAreaView>

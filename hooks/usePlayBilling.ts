@@ -1,6 +1,6 @@
 import { BillingInterval, PLAY_SUBSCRIPTION_ID } from '@/constants/billing';
 import { useAuth } from '@/lib/auth';
-import { ErrorCode, getAvailablePurchases, useIAP } from 'expo-iap';
+import { ErrorCode, fetchProducts as fetchPlayProducts, getAvailablePurchases, useIAP } from 'expo-iap';
 import type { Purchase } from 'expo-iap';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -23,7 +23,7 @@ type Offer = {
   } | null;
 };
 
-const UNAVAILABLE_AFTER_MS = 12000;
+const UNAVAILABLE_AFTER_MS = 15000;
 
 /** ISO-8601 duration ("P7D", "P1W") to days; 0 if unparseable. */
 function isoDays(p: string): number {
@@ -76,7 +76,7 @@ export function usePlayBilling(onPurchased: () => void) {
   const [message, setMessage] = useState<string | null>(null);
   const busy = useRef(false);
 
-  const { connected, subscriptions, fetchProducts, requestPurchase, finishTransaction } = useIAP({
+  const { connected, requestPurchase, finishTransaction } = useIAP({
     onPurchaseSuccess: (purchase) => void handlePurchase(purchase),
     onPurchaseError: (err) => {
       busy.current = false;
@@ -113,10 +113,35 @@ export function usePlayBilling(onPurchased: () => void) {
     }
   }
 
+  // Right after connecting, Play's billing service often answers the first
+  // product query with nothing while it warms up — that's why prices only
+  // appeared on the second open. Ask a few times before calling it unavailable.
+  const [subscriptions, setSubscriptions] = useState<any[]>([]);
   useEffect(() => {
     if (!connected) return;
-    fetchProducts({ skus: [PLAY_SUBSCRIPTION_ID], type: 'subs' }).finally(() => setFetched(true));
-  }, [connected, fetchProducts]);
+    let alive = true;
+    (async () => {
+      const waits = [0, 800, 1500, 3000];
+      for (const wait of waits) {
+        if (wait) await new Promise((r) => setTimeout(r, wait));
+        if (!alive) return;
+        try {
+          const list = ((await fetchPlayProducts({ skus: [PLAY_SUBSCRIPTION_ID], type: 'subs' })) ?? []) as any[];
+          const ours = list.find((p) => p.id === PLAY_SUBSCRIPTION_ID);
+          if (ours && (ours.subscriptionOffers ?? []).length) {
+            if (alive) setSubscriptions(list);
+            break;
+          }
+        } catch {
+          // try again
+        }
+      }
+      if (alive) setFetched(true);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [connected]);
 
   useEffect(() => {
     const t = setTimeout(() => setTimedOut(true), UNAVAILABLE_AFTER_MS);
